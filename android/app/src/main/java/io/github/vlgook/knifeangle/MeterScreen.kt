@@ -1,0 +1,276 @@
+package io.github.vlgook.knifeangle
+
+import android.text.format.DateFormat
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilledTonalIconToggleButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.util.Date
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+
+private const val AUTHOR_URL = "https://www.linkedin.com/in/vladimirguk/"
+private const val FAN = 45f
+
+@Composable
+private fun deg(v: Double): String {
+    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    return String.format(locale, "%.1f°", v)
+}
+
+@Composable
+fun MeterScreen(m: Meter) {
+    var help by rememberSaveable { mutableStateOf(false) }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Row(
+            Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            GaugeCard(m, Modifier.weight(1f).fillMaxHeight())
+            Controls(m, Modifier.weight(1f).fillMaxHeight()) { help = true }
+        }
+    }
+    if (help) HelpDialog { help = false }
+}
+
+@Composable
+private fun GaugeCard(m: Meter, modifier: Modifier) {
+    val angle = m.angle
+    val hit = angle != null && !m.zeroing && abs(angle - m.target) <= TOLERANCE
+    val scheme = MaterialTheme.colorScheme
+    val bg by animateColorAsState(if (hit) scheme.primaryContainer else scheme.surfaceContainer, label = "bg")
+    val fg = if (hit) scheme.onPrimaryContainer else scheme.onSurface
+
+    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = bg, contentColor = fg) {
+        Box(Modifier.fillMaxSize().padding(20.dp)) {
+            Fan(angle, m.target, hit, Modifier.fillMaxSize())
+            Column {
+                Text(
+                    if (angle != null) deg(angle) else "–",
+                    fontSize = 60.sp, lineHeight = 62.sp, fontWeight = FontWeight.Medium,
+                    style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
+                )
+                if (angle != null) {
+                    Text(stringResource(R.string.per_side), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.full_angle, deg(angle * 2)),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Віяло 0–45°: горизонталь – площадка, товста лінія – стрижень, сектор – ціль із допуском. */
+@Composable
+private fun Fan(angle: Double?, target: Double, hit: Boolean, modifier: Modifier) {
+    val c = MaterialTheme.colorScheme
+    val measurer = rememberTextMeasurer()
+    val label = MaterialTheme.typography.labelMedium.copy(color = LocalContentColor.current)
+    val zone = if (hit) c.primary.copy(alpha = 0.45f) else c.tertiary.copy(alpha = 0.45f)
+    val base = LocalContentColor.current
+    Canvas(modifier) {
+        val labelH = 18.dp.toPx()
+        val pivot = Offset(6.dp.toPx(), size.height - labelH - 6.dp.toPx())
+        val s45 = sin(Math.toRadians(FAN.toDouble())).toFloat()
+        val r = min(size.width - pivot.x - 30.dp.toPx(), (pivot.y - labelH) / s45)
+        fun at(deg: Float, k: Float): Offset {
+            val a = Math.toRadians(deg.toDouble())
+            return Offset(pivot.x + r * k * cos(a).toFloat(), pivot.y - r * k * sin(a).toFloat())
+        }
+        val box = Offset(pivot.x - r, pivot.y - r)
+        val d = Size(2 * r, 2 * r)
+
+        drawArc(base.copy(alpha = 0.25f), -FAN, FAN, false, box, d, style = Stroke(2.dp.toPx()))
+        // сектор допуску малюємо не вужчим за 2°, інакше його не видно
+        val half = maxOf(TOLERANCE.toFloat(), 1f)
+        drawArc(zone, -(target.toFloat() + half), 2 * half, true, box, d)
+        for (t in 0..FAN.toInt() step 5) {
+            val major = t % 10 == 0
+            drawLine(base.copy(alpha = 0.5f), at(t.toFloat(), if (major) 0.95f else 0.975f), at(t.toFloat(), 1f), 2.dp.toPx())
+            if (major && t > 0) {
+                val txt = measurer.measure("$t", label)
+                val p = at(t.toFloat(), 1f)
+                drawText(txt, topLeft = Offset(p.x + 5.dp.toPx(), p.y - txt.size.height / 2f))
+            }
+        }
+        drawLine(base.copy(alpha = 0.6f), pivot, at(0f, 1f), 4.dp.toPx(), StrokeCap.Round)
+        if (angle != null) {
+            val a = angle.toFloat().coerceIn(0f, FAN)
+            drawLine(c.primary, pivot, at(a, 0.93f), 8.dp.toPx(), StrokeCap.Round)
+        }
+        drawCircle(base, 5.dp.toPx(), pivot)
+    }
+}
+
+@Composable
+private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.app_name),
+                Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1,
+            )
+            FilledTonalIconToggleButton(m.sound, { m.toggleSound() }) {
+                Icon(painterResource(if (m.sound) R.drawable.ic_sound else R.drawable.ic_sound_off), stringResource(R.string.sound))
+            }
+            FilledTonalIconToggleButton(m.vibration, { m.toggleVibration() }) {
+                Icon(painterResource(R.drawable.ic_vibration), stringResource(R.string.vibration))
+            }
+            IconButton(onHelp) { Icon(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
+        }
+
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.target), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                FilledTonalIconButton({ m.changeTarget(-0.5) }) {
+                    Icon(painterResource(R.drawable.ic_minus), stringResource(R.string.less))
+                }
+                Text(
+                    deg(m.target), Modifier.padding(horizontal = 4.dp).size(width = 88.dp, height = 36.dp),
+                    style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 1,
+                )
+                FilledTonalIconButton({ m.changeTarget(0.5) }) {
+                    Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.more))
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (k in Knife.entries) FilterChip(
+                    selected = m.knife == k,
+                    onClick = { m.choose(k) },
+                    label = { Text("${stringResource(k.title)} ${k.angle.toInt()}°") },
+                )
+            }
+            Text(advice(m), style = MaterialTheme.typography.bodyLarge)
+            TableLine(m)
+        }
+
+        if (m.table == null || m.zeroing) Button({ m.zero() }, Modifier.fillMaxWidth().height(56.dp), enabled = m.hasSensor) {
+            ZeroLabel(m)
+        } else FilledTonalButton({ m.zero() }, Modifier.fillMaxWidth().height(56.dp)) { ZeroLabel(m) }
+    }
+}
+
+@Composable
+private fun ZeroLabel(m: Meter) {
+    if (m.zeroing) CircularProgressIndicator(
+        Modifier.padding(end = 12.dp).size(20.dp), color = LocalContentColor.current, strokeWidth = 2.dp,
+    )
+    Text(
+        stringResource(if (m.zeroing) R.string.hold_still else R.string.zero),
+        style = MaterialTheme.typography.titleMedium,
+    )
+}
+
+@Composable
+private fun advice(m: Meter): String {
+    val tilt = m.tilt
+    val table = m.table
+    val a = m.angle
+    return when {
+        !m.hasSensor -> stringResource(R.string.no_sensor)
+        m.zeroing -> stringResource(R.string.advice_zeroing)
+        a == null || tilt == null || table == null -> stringResource(R.string.advice_zero)
+        looksReversed(tilt, table) -> stringResource(R.string.advice_reversed)
+        a < 2.0 -> stringResource(R.string.advice_move)
+        !m.stable -> stringResource(R.string.advice_moving)
+        abs(a - m.target) <= TOLERANCE -> stringResource(R.string.advice_ok)
+        a < m.target -> stringResource(R.string.advice_up, deg(m.target - a))
+        else -> stringResource(R.string.advice_down, deg(a - m.target))
+    }
+}
+
+@Composable
+private fun TableLine(m: Meter) {
+    val table = m.table
+    val tilt = m.tilt
+    val text = if (table != null) {
+        val time = DateFormat.getTimeFormat(LocalContext.current).format(Date(m.tableAt))
+        stringResource(R.string.table_line, deg(abs(table)), time)
+    } else if (tilt != null) stringResource(R.string.tilt_line, deg(abs(tilt)))
+    else return
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun HelpDialog(onClose: () -> Unit) {
+    val uri = LocalUriHandler.current
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = { TextButton(onClose) { Text(stringResource(R.string.close)) } },
+        dismissButton = { TextButton({ uri.openUri(AUTHOR_URL) }) { Text(stringResource(R.string.author)) } },
+        title = { Text(stringResource(R.string.help_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.help_text))
+                Text(
+                    stringResource(R.string.version, BuildConfig.VERSION_NAME),
+                    Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        },
+    )
+}

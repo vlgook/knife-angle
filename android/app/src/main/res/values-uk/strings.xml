@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Кут заточки</string>
+    <string name="per_side">на сторону</string>
+    <string name="full_angle">повний %1$s</string>
+    <string name="target">Ціль</string>
+    <string name="less">Менше на пів градуса</string>
+    <string name="more">Більше на пів градуса</string>
+    <string name="sound">Звук</string>
+    <string name="vibration">Вібрація</string>
+    <string name="help">Як вимірювати</string>
+    <string name="zero">Обнулити на площадці</string>
+    <string name="hold_still">Тримай нерухомо…</string>
+    <string name="no_sensor">У цьому телефоні немає акселерометра.</string>
+    <string name="advice_zero">Постав телефон довгим ребром на площадку та обнули.</string>
+    <string name="advice_zeroing">Чекаю, доки телефон завмре на площадці.</string>
+    <string name="advice_move">Обнулено. Тепер постав те саме ребро на стрижень.</string>
+    <string name="advice_moving">Тримай нерухомо.</string>
+    <string name="advice_ok">Кут виставлено, можна точити.</string>
+    <string name="advice_up">Підніми стрижень на %1$s.</string>
+    <string name="advice_down">Опусти стрижень на %1$s.</string>
+    <string name="advice_reversed">Схоже, телефон розвернуто. Постав його тим самим кінцем до леза, що й на площадці.</string>
+    <string name="table_line">Площадка: %1$s до горизонту, обнулено о %2$s</string>
+    <string name="tilt_line">Зараз %1$s до горизонту</string>
+    <string name="knife_japanese">Японський</string>
+    <string name="knife_fillet">Філейний</string>
+    <string name="knife_european">Європейський</string>
+    <string name="knife_pocket">Складаний</string>
+    <string name="knife_hunting">Мисливський</string>
+    <string name="knife_cleaver">Сікач</string>
+    <string name="help_title">Як вимірювати</string>
+    <string name="help_text">1. Обери бокове ребро телефона без кнопок. Постав його на площадку вздовж нахилу, від стійки до леза, і натисни «Обнулити».\n\n2. Постав те саме ребро на стрижень, тим самим кінцем до леза. Стрижень має бути перпендикулярним до леза: збоку кут буде меншим.\n\n3. Рухай напрямну на стійці, доки не почуєш сигнал. Допуск ±0,5°.\n\nПісля сигналу перевір ще раз на іншій ділянці стрижня. Якщо точилку зсунуто або поставлено камінь іншої товщини, повтори вимір.\n\nПовний кут пораховано для симетричної заточки: дві однакові сторони.</string>
+    <string name="version">Версія %1$s</string>
+    <string name="author">Володимир Гук</string>
+    <string name="close">Закрити</string>
+</resources>

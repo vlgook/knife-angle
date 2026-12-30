@@ -1,0 +1,154 @@
+package io.github.vlgook.knifeangle
+
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.SystemClock
+import android.os.VibrationEffect
+import android.os.Vibrator
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlin.math.roundToInt
+
+enum class Knife(val title: Int, val angle: Double) {
+    JAPANESE(R.string.knife_japanese, 15.0),
+    FILLET(R.string.knife_fillet, 15.0),
+    EUROPEAN(R.string.knife_european, 20.0),
+    POCKET(R.string.knife_pocket, 20.0),
+    HUNTING(R.string.knife_hunting, 23.0),
+    CLEAVER(R.string.knife_cleaver, 25.0),
+}
+
+/** Датчик, обнулення, ціль і сигнал. Поля читає екран. */
+class Meter(context: Context) : SensorEventListener {
+    private val prefs = context.getSharedPreferences("knife", Context.MODE_PRIVATE)
+    private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    private val accel: Sensor? = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+    @Suppress("DEPRECATION")
+    private val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+    private var tone: ToneGenerator? = null
+
+    private val level = Level()
+    private val signal = TargetSignal()
+
+    val hasSensor = accel != null
+
+    /** Поточний нахил ребра до горизонту. */
+    var tilt by mutableStateOf<Double?>(null)
+        private set
+    var stable by mutableStateOf(false)
+        private set
+    var zeroing by mutableStateOf(false)
+        private set
+
+    /** Нахил площадки до горизонту: точка відліку. */
+    var table by mutableStateOf<Double?>(null)
+        private set
+    var tableAt by mutableLongStateOf(0L)
+        private set
+
+    var target by mutableDoubleStateOf(prefs.getFloat("target", 20f).toDouble())
+        private set
+    var knife by mutableStateOf(Knife.entries.find { it.name == prefs.getString("knife", Knife.EUROPEAN.name) })
+        private set
+    var sound by mutableStateOf(prefs.getBoolean("sound", true))
+        private set
+    var vibration by mutableStateOf(prefs.getBoolean("vibration", true))
+        private set
+
+    val angle: Double?
+        get() {
+            val z = table ?: return null
+            val t = tilt ?: return null
+            return edgeAngle(t, z)
+        }
+
+    init {
+        // точка відліку переживає перезапуск застосунку, але не ночівлю: точилку могли переставити
+        val at = prefs.getLong("tableAt", 0L)
+        if (prefs.contains("table") && System.currentTimeMillis() - at in 0..12 * 3600_000L) {
+            table = prefs.getFloat("table", 0f).toDouble()
+            tableAt = at
+        }
+    }
+
+    fun start() {
+        level.clear()
+        accel?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+        tone = try { ToneGenerator(AudioManager.STREAM_MUSIC, 80) } catch (_: RuntimeException) { null }
+    }
+
+    fun stop() {
+        sensors.unregisterListener(this)
+        zeroing = false
+        tone?.release()
+        tone = null
+    }
+
+    /** Натискання кнопки хитає телефон, тому відлік береться після паузи, коли він завмер. */
+    fun zero() {
+        if (zeroing) { zeroing = false; return }
+        zeroing = true
+        level.clear()
+        level.mute(SystemClock.elapsedRealtime() + 400)
+        stable = false
+    }
+
+    fun changeTarget(step: Double) {
+        target = stepTarget(target, step)
+        knife = null
+        saveTarget()
+    }
+
+    fun choose(k: Knife) {
+        target = k.angle
+        knife = k
+        saveTarget()
+    }
+
+    private fun saveTarget() {
+        signal.rearm()
+        prefs.edit().putFloat("target", target.toFloat()).putString("knife", knife?.name ?: "").apply()
+    }
+
+    fun toggleSound() { sound = !sound; prefs.edit().putBoolean("sound", sound).apply() }
+    fun toggleVibration() { vibration = !vibration; prefs.edit().putBoolean("vibration", vibration).apply() }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    override fun onSensorChanged(e: SensorEvent) {
+        val now = SystemClock.elapsedRealtime()
+        level.add(now, e.values[0].toDouble(), e.values[1].toDouble(), e.values[2].toDouble())
+        val v = level.value ?: return
+        if (zeroing) {
+            if (level.stable) {
+                zeroing = false
+                table = v
+                tableAt = System.currentTimeMillis()
+                prefs.edit().putFloat("table", v.toFloat()).putLong("tableAt", tableAt).apply()
+                signal.rearm()
+                beep(now)
+            } else return
+        }
+        // крок 0,05°, щоб не перемальовувати екран через непомітні зміни
+        tilt = (v * 20).roundToInt() / 20.0
+        stable = level.stable
+        val z = table ?: return
+        if (signal.update(edgeAngle(v, z), target, level.stable)) beep(now)
+    }
+
+    private fun beep(now: Long) {
+        if (sound) tone?.startTone(ToneGenerator.TONE_PROP_ACK, 180)
+        if (vibration) {
+            level.mute(now + 350)
+            vibrator.vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE))
+        }
+    }
+}
