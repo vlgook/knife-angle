@@ -71,7 +71,11 @@ class Meter(context: Context) : SensorEventListener {
         }
 
     val reversed: Boolean
-        get() = looksReversed(tilt ?: return false, table ?: return false)
+        get() {
+            val z = table ?: return false
+            val t = tilt ?: return false
+            return looksReversed(t, z)
+        }
 
     init {
         // точка відліку переживає перезапуск застосунку, але не ночівлю: точилку могли переставити
