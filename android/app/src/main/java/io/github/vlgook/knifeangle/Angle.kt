@@ -78,21 +78,26 @@ class Level(private val windowMs: Long = 800) {
     }
 }
 
-/** Сигнал лунає один раз, коли кут увійшов у допуск, і знову – лише після виходу з нього. */
-class TargetSignal(private val tolerance: Double = TOLERANCE) {
+/**
+ * Сигнал лунає один раз, коли згладжений кут протримався в допуску [holdMs], і знову – лише після
+ * виходу з нього. Повної нерухомості не вимагаємо: телефон тримають у руці, він завжди тремтить.
+ */
+class TargetSignal(private val tolerance: Double = TOLERANCE, private val holdMs: Long = 250) {
     private var armed = true
+    private var since = -1L
 
-    fun update(angle: Double, target: Double, stable: Boolean): Boolean {
+    fun update(tMs: Long, angle: Double, target: Double): Boolean {
         val d = abs(angle - target)
-        if (d > tolerance + 0.3) armed = true
-        if (armed && stable && d <= tolerance) {
-            armed = false
-            return true
-        }
-        return false
+        val moving = if (armed) d <= tolerance else d > tolerance + 0.3
+        if (!moving) { since = -1L; return false }
+        if (since < 0) since = tMs
+        if (tMs - since < holdMs) return false
+        since = -1L
+        armed = !armed
+        return !armed
     }
 
-    fun rearm() { armed = true }
+    fun rearm() { armed = true; since = -1L }
 }
 
 const val TOLERANCE = 0.5

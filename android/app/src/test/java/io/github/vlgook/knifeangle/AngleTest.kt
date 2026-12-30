@@ -70,16 +70,35 @@ class AngleTest {
         assertFalse(l.stable)
     }
 
+    /** Скільки сигналів дає кут [a], що тримається [ms]. */
+    private class Run(val s: TargetSignal = TargetSignal()) {
+        var t = 0L
+        fun hold(a: Double, ms: Long): Int { var n = 0; val end = t + ms; while (t < end) { if (s.update(t, a, 20.0)) n++; t += 20 }; return n }
+    }
+
     @Test fun signalOncePerEntry() {
-        val s = TargetSignal()
-        assertFalse(s.update(18.0, 20.0, true))
-        assertFalse(s.update(20.2, 20.0, false))
-        assertTrue(s.update(20.2, 20.0, true))
-        assertFalse(s.update(20.0, 20.0, true))
-        assertFalse(s.update(20.6, 20.0, true))
-        assertFalse(s.update(20.4, 20.0, true))
-        assertFalse(s.update(22.0, 20.0, true))
-        assertTrue(s.update(19.6, 20.0, true))
+        val r = Run()
+        assertEquals(0, r.hold(18.0, 1000))
+        assertEquals(0, r.hold(20.2, 100))   // проскочили повз ціль
+        assertEquals(0, r.hold(22.0, 1000))
+        assertEquals(1, r.hold(20.2, 2000))
+        assertEquals(0, r.hold(20.6, 1000))  // тремтіння на межі не дає повторів
+        assertEquals(0, r.hold(20.0, 1000))
+        assertEquals(0, r.hold(22.0, 1000))
+        assertEquals(1, r.hold(19.6, 1000))
+    }
+
+    @Test fun shakyHandStillSignalsOnce() {
+        // рука: шум датчика і тремтіння ±1,2° з частотою 7 Гц – «нерухомо» тут не буває
+        val l = Level(); val s = TargetSignal(); val r = Random(3)
+        var n = 0
+        for (t in 0L until 5000L step 20) {
+            val (x, y, z) = g(32.0 + 1.2 * sin(2 * Math.PI * 7 * t / 1000.0) + 0.3 * r.nextGaussian())
+            l.add(t, x, y, z)
+            if (s.update(t, edgeAngle(l.value!!, 12.0), 20.0)) n++
+        }
+        assertFalse(l.stable)
+        assertEquals(1, n)
     }
 
     @Test fun targetStep() {

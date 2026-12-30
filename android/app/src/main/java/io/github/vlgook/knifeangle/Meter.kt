@@ -5,6 +5,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.SystemClock
@@ -42,8 +43,6 @@ class Meter(context: Context) : SensorEventListener {
 
     /** Поточний нахил ребра до горизонту. */
     var tilt by mutableStateOf<Double?>(null)
-        private set
-    var stable by mutableStateOf(false)
         private set
     var zeroing by mutableStateOf(false)
         private set
@@ -89,7 +88,8 @@ class Meter(context: Context) : SensorEventListener {
     fun start() {
         level.clear()
         accel?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
-        tone = try { ToneGenerator(AudioManager.STREAM_MUSIC, 80) } catch (_: RuntimeException) { null }
+        // канал будильника: сигнал чути, навіть коли гучність медіа на нулі або телефон без звуку
+        tone = try { ToneGenerator(AudioManager.STREAM_ALARM, 100) } catch (_: RuntimeException) { null }
     }
 
     fun stop() {
@@ -105,7 +105,6 @@ class Meter(context: Context) : SensorEventListener {
         zeroing = true
         level.clear()
         level.mute(SystemClock.elapsedRealtime() + 400)
-        stable = false
     }
 
     fun changeTarget(step: Double) {
@@ -125,8 +124,9 @@ class Meter(context: Context) : SensorEventListener {
         prefs.edit().putFloat("target", target.toFloat()).putString("knife", knife?.name ?: "").apply()
     }
 
-    fun toggleSound() { sound = !sound; prefs.edit().putBoolean("sound", sound).apply() }
-    fun toggleVibration() { vibration = !vibration; prefs.edit().putBoolean("vibration", vibration).apply() }
+    // увімкнення одразу дає зразок сигналу
+    fun toggleSound() { sound = !sound; if (sound) playTone(); prefs.edit().putBoolean("sound", sound).apply() }
+    fun toggleVibration() { vibration = !vibration; if (vibration) vibrate(SystemClock.elapsedRealtime()); prefs.edit().putBoolean("vibration", vibration).apply() }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
@@ -146,16 +146,24 @@ class Meter(context: Context) : SensorEventListener {
         }
         // крок 0,05°, щоб не перемальовувати екран через непомітні зміни
         tilt = (v * 20).roundToInt() / 20.0
-        stable = level.stable
         val z = table ?: return
-        if (!looksReversed(v, z) && signal.update(edgeAngle(v, z), target, level.stable)) beep(now)
+        if (!looksReversed(v, z) && signal.update(now, edgeAngle(v, z), target)) beep(now)
     }
 
     private fun beep(now: Long) {
-        if (sound) tone?.startTone(ToneGenerator.TONE_PROP_ACK, 180)
-        if (vibration) {
-            level.mute(now + 350)
-            vibrator.vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE))
-        }
+        if (sound) playTone()
+        if (vibration) vibrate(now)
+    }
+
+    private fun playTone() { tone?.startTone(ToneGenerator.TONE_PROP_BEEP2, 400) }
+
+    /** Позначено як будильник: інакше прошивка глушить її разом із віддачею клавіатури. */
+    @Suppress("DEPRECATION")
+    private fun vibrate(now: Long) {
+        level.mute(now + 600)
+        vibrator.vibrate(
+            VibrationEffect.createWaveform(longArrayOf(0, 150, 100, 250), -1),
+            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build(),
+        )
     }
 }

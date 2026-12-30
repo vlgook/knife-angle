@@ -191,7 +191,13 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.target), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.target), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(R.string.target_full, deg(m.target * 2)),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 FilledTonalIconButton({ m.changeTarget(-0.5) }) {
                     Icon(painterResource(R.drawable.ic_minus), stringResource(R.string.less))
                 }
@@ -240,7 +246,6 @@ private fun advice(m: Meter): String {
         a == null || tilt == null || table == null -> stringResource(R.string.advice_zero)
         m.reversed -> stringResource(R.string.advice_reversed)
         a < 2.0 -> stringResource(R.string.advice_move)
-        !m.stable -> stringResource(R.string.advice_moving)
         abs(a - m.target) <= TOLERANCE -> stringResource(R.string.advice_ok)
         a < m.target -> stringResource(R.string.advice_up, deg(m.target - a))
         else -> stringResource(R.string.advice_down, deg(a - m.target))
