@@ -2,6 +2,7 @@
 # Перевірка на емуляторі: площадка 12° до горизонту, потім стрижень під різними кутами.
 set -u
 mkdir -p shots
+adb shell settings put global hide_error_dialogs 1
 adb install -r Knife-Angle.apk
 adb shell "settings put system system_locales uk-UA; setprop persist.sys.locale uk-UA" || true
 adb root >/dev/null; sleep 3; adb wait-for-device
