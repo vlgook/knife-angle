@@ -14,7 +14,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         meter = Meter(applicationContext)
-        setContent { AppTheme { MeterScreen(meter) } }
+        val updater = Updater(applicationContext)
+        updater.check()
+        setContent {
+            AppTheme {
+                MeterScreen(meter)
+                UpdateDialog(updater)
+            }
+        }
     }
 
     override fun onResume() { super.onResume(); meter.start() }

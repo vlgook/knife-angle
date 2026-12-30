@@ -47,12 +47,15 @@ jobs:
           export KNIFE_VERSION_NAME="$(tr -d ' \n' < android/VERSION)"
           gradle -p android testReleaseUnitTest assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
           cp android/app/build/outputs/apk/release/app-release.apk Knife-Angle.apk
+          # та сама програма з номером 0.0.1: на ній емулятор перевіряє оновлення
+          KNIFE_VERSION_CODE=1 KNIFE_VERSION_NAME=0.0.1 gradle -p android assembleRelease --no-daemon 2>&1 | tee -a build.log
+          cp android/app/build/outputs/apk/release/app-release.apk Knife-Angle-old.apk
           $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs Knife-Angle.apk | tee -a build.log | head -4
 
       - uses: actions/upload-artifact@v4
         with:
           name: Knife-Angle-apk
-          path: Knife-Angle.apk
+          path: Knife-Angle*.apk
 
       # реліз публікується, коли в android/VERSION новий номер, для якого ще немає релізу
       - name: Publish release

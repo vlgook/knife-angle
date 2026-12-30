@@ -34,5 +34,16 @@ tilt 32
 tap "Як вимірювати" 4-hit; sleep 1; shot 6-help
 adb shell input keyevent BACK
 adb shell cmd uimode night yes; sleep 3; shot 7-dark
+
+# оновлення: ставимо збірку 0.0.1, застосунок має знайти реліз, завантажити його й віддати інсталятору
+adb shell cmd uimode night no
+adb uninstall io.github.vlgook.knifeangle; adb install Knife-Angle-old.apk
+adb shell cmd locale set-app-locales io.github.vlgook.knifeangle --locales uk-UA
+adb shell appops set io.github.vlgook.knifeangle REQUEST_INSTALL_PACKAGES allow
+adb shell am start -W -n io.github.vlgook.knifeangle/.MainActivity; sleep 8; shot 8-update
+tap '"Оновити"' 8-update; sleep 12; shot 9-installer
+tap '"Update"' 9-installer; sleep 12; shot 10-after
+adb shell dumpsys package io.github.vlgook.knifeangle | grep -E "versionName|versionCode" > shots/version.txt
+adb logcat -d -s Updater > shots/updater.txt
 adb logcat -d -s AndroidRuntime:E > shots/crash.txt
 exit 0

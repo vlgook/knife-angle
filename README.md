@@ -10,7 +10,9 @@ Android-кутомір для точилок зі стрижнем і камен
 
 **Як рахує:** кут = |нахил на стрижні − нахил на площадці|. Постійна похибка акселерометра є в обох вимірах і майже повністю віднімається. Повний кут леза – це подвоєний кут на сторону, тобто для симетричної заточки.
 
-Дозволу на інтернет застосунок не має. APK лежить у Releases, потрібен Android 8.0+.
+**Оновлення:** під час запуску застосунок звіряє свою версію з останнім релізом на GitHub. Якщо там новіша, пропонує завантажити й встановити її. Більше ні для чого інтернет не потрібен, даних застосунок не збирає.
+
+APK лежить у Releases, потрібен Android 8.0+.
 
 An Android angle gauge for guided-rod knife sharpeners without a scale. Stand the phone on its long edge on the table, set zero, then stand the same edge on the rod: the app shows the angle per side and inclusive, and signals within ±0.5° of the target.
 

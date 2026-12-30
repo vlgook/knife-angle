@@ -70,6 +70,9 @@ class Meter(context: Context) : SensorEventListener {
             return edgeAngle(t, z)
         }
 
+    val reversed: Boolean
+        get() = looksReversed(tilt ?: return false, table ?: return false)
+
     init {
         // точка відліку переживає перезапуск застосунку, але не ночівлю: точилку могли переставити
         val at = prefs.getLong("tableAt", 0L)
@@ -141,7 +144,7 @@ class Meter(context: Context) : SensorEventListener {
         tilt = (v * 20).roundToInt() / 20.0
         stable = level.stable
         val z = table ?: return
-        if (signal.update(edgeAngle(v, z), target, level.stable)) beep(now)
+        if (!looksReversed(v, z) && signal.update(edgeAngle(v, z), target, level.stable)) beep(now)
     }
 
     private fun beep(now: Long) {

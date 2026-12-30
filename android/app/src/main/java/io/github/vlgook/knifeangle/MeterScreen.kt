@@ -3,10 +3,11 @@ package io.github.vlgook.knifeangle
 import android.text.format.DateFormat
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -28,6 +29,7 @@ import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -92,7 +94,7 @@ fun MeterScreen(m: Meter) {
 @Composable
 private fun GaugeCard(m: Meter, modifier: Modifier) {
     val angle = m.angle
-    val hit = angle != null && !m.zeroing && abs(angle - m.target) <= TOLERANCE
+    val hit = angle != null && !m.zeroing && !m.reversed && abs(angle - m.target) <= TOLERANCE
     val scheme = MaterialTheme.colorScheme
     val bg by animateColorAsState(if (hit) scheme.primaryContainer else scheme.surfaceContainer, label = "bg")
     val fg = if (hit) scheme.onPrimaryContainer else scheme.onSurface
@@ -160,6 +162,7 @@ private fun Fan(angle: Double?, target: Double, hit: Boolean, modifier: Modifier
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -179,7 +182,7 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
 
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.target), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -194,10 +197,7 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
                     Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.more))
                 }
             }
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (k in Knife.entries) FilterChip(
                     selected = m.knife == k,
                     onClick = { m.choose(k) },
@@ -234,7 +234,7 @@ private fun advice(m: Meter): String {
         !m.hasSensor -> stringResource(R.string.no_sensor)
         m.zeroing -> stringResource(R.string.advice_zeroing)
         a == null || tilt == null || table == null -> stringResource(R.string.advice_zero)
-        looksReversed(tilt, table) -> stringResource(R.string.advice_reversed)
+        m.reversed -> stringResource(R.string.advice_reversed)
         a < 2.0 -> stringResource(R.string.advice_move)
         !m.stable -> stringResource(R.string.advice_moving)
         abs(a - m.target) <= TOLERANCE -> stringResource(R.string.advice_ok)
@@ -270,6 +270,33 @@ private fun HelpDialog(onClose: () -> Unit) {
                     stringResource(R.string.version, BuildConfig.VERSION_NAME),
                     Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall,
                 )
+            }
+        },
+    )
+}
+
+/** Під час запуску: нова версія є на GitHub. */
+@Composable
+fun UpdateDialog(u: Updater) {
+    val r = u.release ?: return
+    val p = u.progress
+    AlertDialog(
+        onDismissRequest = {},
+        confirmButton = {
+            TextButton({ u.download() }, enabled = p == null) {
+                Text(stringResource(if (u.failed) R.string.retry else R.string.update))
+            }
+        },
+        dismissButton = { TextButton({ u.dismiss() }) { Text(stringResource(if (p == null) R.string.later else R.string.cancel)) } },
+        title = { Text(stringResource(R.string.update_title, r.version)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (p != null) {
+                    Text(stringResource(R.string.downloading))
+                    LinearProgressIndicator({ p }, Modifier.fillMaxWidth())
+                } else if (u.failed) Text(stringResource(R.string.update_failed), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.installed, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall)
+                if (p == null && r.notes.isNotEmpty()) Text(r.notes)
             }
         },
     )
