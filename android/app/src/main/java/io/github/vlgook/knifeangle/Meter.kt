@@ -20,8 +20,8 @@ import kotlin.math.roundToInt
 enum class Knife(val title: Int, val angle: Double) {
     JAPANESE(R.string.knife_japanese, 15.0),
     FILLET(R.string.knife_fillet, 15.0),
-    EUROPEAN(R.string.knife_european, 20.0),
     POCKET(R.string.knife_pocket, 20.0),
+    EUROPEAN(R.string.knife_european, 20.0),
     HUNTING(R.string.knife_hunting, 23.0),
     CLEAVER(R.string.knife_cleaver, 25.0),
 }

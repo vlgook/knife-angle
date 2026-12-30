@@ -85,7 +85,7 @@ fun MeterScreen(m: Meter) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             GaugeCard(m, Modifier.weight(1f).fillMaxHeight())
-            Controls(m, Modifier.weight(1f).fillMaxHeight()) { help = true }
+            Controls(m, Modifier.weight(1.12f).fillMaxHeight()) { help = true }
         }
     }
     if (help) HelpDialog { help = false }
@@ -165,7 +165,7 @@ private fun Fan(angle: Double?, target: Double, hit: Boolean, modifier: Modifier
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.app_name),
@@ -178,6 +178,12 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
                 Icon(painterResource(R.drawable.ic_vibration), stringResource(R.string.vibration))
             }
             IconButton(onHelp) { Icon(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
+        }
+
+        // підказка поза прокруткою: її має бути видно на будь-якому екрані
+        Column {
+            Text(advice(m), style = MaterialTheme.typography.bodyLarge, minLines = 2)
+            TableLine(m)
         }
 
         Column(
@@ -197,15 +203,13 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
                     Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.more))
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (k in Knife.entries) FilterChip(
                     selected = m.knife == k,
                     onClick = { m.choose(k) },
                     label = { Text("${stringResource(k.title)} ${k.angle.toInt()}°") },
                 )
             }
-            Text(advice(m), style = MaterialTheme.typography.bodyLarge)
-            TableLine(m)
         }
 
         if (m.table == null || m.zeroing) Button({ m.zero() }, Modifier.fillMaxWidth().height(56.dp), enabled = m.hasSensor) {
