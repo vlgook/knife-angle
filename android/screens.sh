@@ -41,6 +41,7 @@ tilt -32; shot 5-reversed
 tilt 32
 tap "Як вимірювати" 4-hit; sleep 1; shot 6-help
 adb shell input keyevent BACK
+tap "Складаний" 4-hit; sleep 1; shot 6b-pocket
 adb shell cmd uimode night yes; sleep 3; shot 7-dark
 
 # оновлення: ставимо збірку 0.0.1, застосунок має знайти реліз, завантажити його й віддати інсталятору

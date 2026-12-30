@@ -213,7 +213,7 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
                 for (k in Knife.entries) FilterChip(
                     selected = m.knife == k,
                     onClick = { m.choose(k) },
-                    label = { Text("${stringResource(k.title)} ${k.angle.toInt()}°") },
+                    label = { Text("${stringResource(k.title)} ${k.full}°") },
                 )
             }
         }

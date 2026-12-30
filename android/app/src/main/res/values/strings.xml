@@ -29,7 +29,7 @@
     <string name="knife_hunting">Hunting</string>
     <string name="knife_cleaver">Cleaver</string>
     <string name="help_title">How to measure</string>
-    <string name="help_text">1. Pick the long phone edge without buttons. Stand it on the table along the slope, from the post to the blade, and tap Set zero.\n\n2. Stand the same edge on the rod, with the same end towards the blade. Keep the rod perpendicular to the blade: off to the side the angle is smaller.\n\n3. Move the guide on the post until you hear the signal. Tolerance is ±0.5°.\n\nMeasure again if the sharpener has been moved or you fit a stone of a different thickness.\n\nPresets and the target are per side, half of the blade angle. The inclusive angle assumes two identical sides.</string>
+    <string name="help_text">1. Pick the long phone edge without buttons. Stand it on the table along the slope, from the post to the blade, and tap Set zero.\n\n2. Stand the same edge on the rod, with the same end towards the blade. Keep the rod perpendicular to the blade: off to the side the angle is smaller.\n\n3. Move the guide on the post until you hear the signal. Tolerance is ±0.5°.\n\nMeasure again if the sharpener has been moved or you fit a stone of a different thickness.\n\nKnife buttons show the inclusive angle. The target and the reading are per side, half of it. The inclusive angle assumes two identical sides.</string>
     <string name="version">Version %1$s</string>
     <string name="author">Volodymyr Huk</string>
     <string name="close">Close</string>

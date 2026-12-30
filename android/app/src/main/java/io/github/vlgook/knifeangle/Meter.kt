@@ -18,13 +18,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlin.math.roundToInt
 
-enum class Knife(val title: Int, val angle: Double) {
-    JAPANESE(R.string.knife_japanese, 15.0),
-    FILLET(R.string.knife_fillet, 15.0),
-    POCKET(R.string.knife_pocket, 20.0),
-    EUROPEAN(R.string.knife_european, 20.0),
-    HUNTING(R.string.knife_hunting, 23.0),
-    CLEAVER(R.string.knife_cleaver, 25.0),
+/** Готові кути: [full] – повний кут леза, міряємо половину, [angle] на сторону. */
+enum class Knife(val title: Int, val full: Int) {
+    FILLET(R.string.knife_fillet, 20),
+    JAPANESE(R.string.knife_japanese, 30),
+    POCKET(R.string.knife_pocket, 35),
+    EUROPEAN(R.string.knife_european, 40),
+    HUNTING(R.string.knife_hunting, 44),
+    CLEAVER(R.string.knife_cleaver, 50);
+
+    val angle: Double get() = full / 2.0
 }
 
 /** Датчик, обнулення, ціль і сигнал. Поля читає екран. */
@@ -77,6 +80,8 @@ class Meter(context: Context) : SensorEventListener {
         }
 
     init {
+        // готовий кут могли змінити в новій версії: беремо чинний, а не збережене число
+        knife?.let { target = it.angle }
         // точка відліку переживає перезапуск застосунку, але не ночівлю: точилку могли переставити
         val at = prefs.getLong("tableAt", 0L)
         if (prefs.contains("table") && System.currentTimeMillis() - at in 0..12 * 3600_000L) {
