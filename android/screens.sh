@@ -29,14 +29,14 @@ shot 1-start
 tap "Обнулити" 1-start; sleep 3
 shot 2-zeroed
 tilt 28.6; shot 3-below
-vib() { adb shell dumpsys vibrator_manager | grep -c 'io.github.vlgook.knifeangle'; }
-echo "vibrations before target: $(vib)" > shots/signal.txt
-for i in $(seq 1 12); do for a in 31 33; do
+# сигнал: час вібрацій застосунку з системного журналу до цілі, на тремтливій цілі та після неї
+vib() { { echo "== $1, now $(adb shell date +%T.%N)"; adb shell dumpsys vibrator_manager | grep 'knifeangle' | grep -oE 'startTime: [^,]*|count[^,]*|durationMs: [0-9]+|status: [a-z_]+' | paste -sd' '; } >> shots/signal.txt; }
+vib before
+for i in $(seq 1 25); do for a in 31 33; do
   adb emu sensor set acceleration "$(awk -v a=$a 'BEGIN{r=a*3.14159265/180; printf "%.4f:%.4f:0", 9.80665*cos(r), 9.80665*sin(r)}')" >/dev/null; done; done
-echo "after shaky target: $(vib)" >> shots/signal.txt
-adb shell dumpsys vibrator_manager | grep 'io.github.vlgook.knifeangle' | tail -4 >> shots/signal.txt
-adb shell dumpsys audio | grep -iE "USAGE_ALARM" | tail -6 >> shots/signal.txt
+vib shaky
 tilt 32; shot 4-hit
+vib steady
 tilt -32; shot 5-reversed
 tilt 32
 tap "Як вимірювати" 4-hit; sleep 1; shot 6-help
