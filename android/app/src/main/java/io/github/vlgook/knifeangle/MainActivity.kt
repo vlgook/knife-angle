@@ -1,29 +1,35 @@
 package io.github.vlgook.knifeangle
 
+import android.app.Application
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.lifecycle.AndroidViewModel
+
+/** Переживає перестворення екрана: зміна теми чи шрифту не скидає вимір і відповідь «Пізніше». */
+class AppState(app: Application) : AndroidViewModel(app) {
+    val meter = Meter(app)
+    val updater = Updater(app).also { it.check() }
+}
 
 class MainActivity : ComponentActivity() {
-    private lateinit var meter: Meter
+    private val state: AppState by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        meter = Meter(applicationContext)
-        val updater = Updater(applicationContext)
-        updater.check()
         setContent {
             AppTheme {
-                MeterScreen(meter)
-                UpdateDialog(updater)
+                MeterScreen(state.meter)
+                UpdateDialog(state.updater)
             }
         }
     }
 
-    override fun onResume() { super.onResume(); meter.start() }
-    override fun onPause() { meter.stop(); super.onPause() }
+    override fun onResume() { super.onResume(); state.meter.start() }
+    override fun onPause() { state.meter.stop(); super.onPause() }
 }

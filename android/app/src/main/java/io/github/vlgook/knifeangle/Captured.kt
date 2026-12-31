@@ -17,7 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -30,7 +30,7 @@ import kotlin.math.abs
 /** Кут зафіксовано: запам'ятати як першу сторону, порівняти з нею або зберегти як свій ніж. */
 @Composable
 fun CapturedDialog(m: Meter, v: Double) {
-    var saving by remember { mutableStateOf(false) }
+    var saving by rememberSaveable { mutableStateOf(false) }
     val first = m.side1
     if (saving) {
         KnifeEditor(m, null, m.full(v) / 2) { saving = false; m.closeCaptured() }

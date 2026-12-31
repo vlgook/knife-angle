@@ -127,3 +127,6 @@ fun parseAngle(text: String): Double? {
     val r = (v * 10).let { if (it.isFinite()) kotlin.math.round(it) / 10 else return null }
     return if (r in TARGET_MIN..TARGET_MAX) r else null
 }
+
+/** Обнулення й перша сторона дійсні 12 годин: далі точилку могли переставити, а ніж узяти інший. */
+fun isFresh(at: Long, now: Long): Boolean = now - at in 0..12 * 3600_000L

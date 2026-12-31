@@ -93,4 +93,5 @@
     <string name="knife_tactical">Тактичний</string>
     <string name="knife_craft">Сікач, для дерева, шкіри</string>
     <string name="knife_frozen">Для замороженого</string>
+    <string name="own_delete_sure">Точно видалити?</string>
 </resources>

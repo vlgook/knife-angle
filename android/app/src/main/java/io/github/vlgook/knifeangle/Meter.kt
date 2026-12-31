@@ -83,16 +83,26 @@ class Meter(context: Context) : SensorEventListener {
     init {
         // готовий кут могли змінити в новій версії: беремо чинний, а не збережене число
         knife?.let { target = it.angle }
-        // точка відліку переживає перезапуск застосунку, але не ночівлю: точилку могли переставити
-        val at = prefs.getLong("tableAt", 0L)
-        if (prefs.contains("table") && System.currentTimeMillis() - at in 0..12 * 3600_000L) {
+        if (prefs.contains("table")) {
             table = prefs.getFloat("table", 0f).toDouble()
-            tableAt = at
-            if (prefs.contains("side1")) side1 = prefs.getFloat("side1", 0f).toDouble()
+            tableAt = prefs.getLong("tableAt", 0L)
         }
+        if (prefs.contains("side1")) side1 = prefs.getFloat("side1", 0f).toDouble()
+        forgetOld()
+    }
+
+    /** Точка відліку переживає перезапуск застосунку, але не ночівлю. Сторона 1 має свій відлік часу. */
+    private fun forgetOld() {
+        val now = System.currentTimeMillis()
+        if (table != null && !isFresh(tableAt, now)) {
+            table = null
+            prefs.edit().remove("table").apply()
+        }
+        if (side1 != null && !isFresh(prefs.getLong("side1At", 0L), now)) rememberSide(null)
     }
 
     fun start() {
+        forgetOld()
         level.clear()
         accel?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
         // канал будильника: сигнал чути, навіть коли гучність медіа на нулі або телефон без звуку
@@ -130,7 +140,9 @@ class Meter(context: Context) : SensorEventListener {
 
     fun rememberSide(v: Double?) {
         side1 = v
-        prefs.edit().apply { if (v != null) putFloat("side1", v.toFloat()) else remove("side1") }.apply()
+        prefs.edit().apply {
+            if (v != null) putFloat("side1", v.toFloat()).putLong("side1At", System.currentTimeMillis()) else remove("side1")
+        }.apply()
     }
 
     fun changeTarget(step: Double) {

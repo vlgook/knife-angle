@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Перевірка на емуляторі: площадка -6° (до стійки), потім стрижень під різними кутами.
+# Код виходу 1 зупиняє реліз.
 set -u
 mkdir -p shots
 adb shell settings put global hide_error_dialogs 1
@@ -23,9 +24,13 @@ for n in re.findall(r"<node[^>]*>",x):
 P
 ); adb shell input tap $b; }
 
+BAD=0
+need() { grep -qF "$2" "shots/$1.xml" || { echo "::error::$3 (shots/$1.png)"; BAD=1; }; }
+
 tilt -6
 adb shell am start -W -n io.github.vlgook.knifeangle/.MainActivity; sleep 4
 shot 1-start
+need 1-start "Кут заточки" "Застосунок не запустився"
 tap "Обнулити" 1-start; sleep 3
 shot 2-zeroed
 tilt 3.1; shot 3-below
@@ -36,6 +41,7 @@ for i in $(seq 1 25); do for a in 5.5 7.5; do
   adb emu sensor set acceleration "$(awk -v a=$a 'BEGIN{r=a*3.14159265/180; printf "%.4f:%.4f:0", 9.80665*cos(r), 9.80665*sin(r)}')" >/dev/null; done; done
 vib shaky
 tilt 6.5; shot 4-hit
+need 4-hit "Кут виставлено" "На цілі 12,5° немає підтвердження"
 vib steady
 adb emu sensor set acceleration -9.52:-2.37:0; sleep 2; shot 5-reversed
 tilt 14
@@ -49,9 +55,13 @@ tap "Свій кут" 6b-custom; sleep 1; shot 6f-list; tap "Додати сві
 tap "Назва ножа" 6g-new; sleep 2; adb shell input text Santoku; sleep 1; shot 6h-typed
 tap "Зберегти" 6h-typed; sleep 1; shot 6i-saved
 tap "Santoku" 6i-saved; sleep 1; shot 6j-list; adb shell input swipe 1200 850 1200 250 800; sleep 1; shot 6j-list-end; adb shell input swipe 1200 300 1200 900 800; sleep 1; tap "Змінити" 6j-list; sleep 1; shot 6k-edit
-tap "Видалити" 6k-edit; sleep 1; shot 6l-deleted
+tap "Видалити" 6k-edit; sleep 1; shot 6k-sure; need 6k-sure "Точно видалити" "Видалення без підтвердження"
+tap "Точно видалити" 6k-sure; sleep 1; shot 6l-deleted
 # фіксація: сторона 1 = 20°, сторона 2 = 18,5°, зберегти як ніж
 tap "Зафіксувати" 6l-deleted; sleep 3; shot 6m-captured
+# зміна теми не має скинути зафіксований кут
+adb shell cmd uimode night yes; sleep 3; shot 6m-captured-dark; need 6m-captured-dark "Це сторона 1" "Зміна теми скинула вимір"
+adb shell cmd uimode night no; sleep 3
 tap "Це сторона 1" 6m-captured; sleep 1; shot 6n-side1
 tilt 12.5; tap "Зафіксувати" 6n-side1; sleep 3; shot 6o-compare
 tap "Зберегти як ніж" 6o-compare; sleep 1; shot 6p-save; adb shell input keyevent BACK; sleep 1; shot 6q-after
@@ -74,5 +84,8 @@ tap '"Оновити"' 8-update; sleep 12; shot 9-installer
 tap '"Update"' 9-installer; sleep 12; shot 10-after
 adb shell dumpsys package io.github.vlgook.knifeangle | grep -E "versionName|versionCode" > shots/version.txt
 adb logcat -d -s Updater > shots/updater.txt
-adb logcat -d -s AndroidRuntime:E > shots/crash.txt
-exit 0
+# лише збої застосунку: системні програми емулятора теж інколи падають
+adb logcat -d -s AndroidRuntime:E | grep -A 30 "Process: io.github.vlgook.knifeangle" > shots/crash.txt
+if [ -s shots/crash.txt ]; then echo "::error::Застосунок збійнув"; cat shots/crash.txt; BAD=1; fi
+grep -q "versionName=" shots/version.txt && ! grep -q "versionName=0.0.1" shots/version.txt || { echo "::error::Стара версія не оновилася"; BAD=1; }
+exit $BAD
