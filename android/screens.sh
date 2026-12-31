@@ -42,8 +42,13 @@ tilt 14
 tap "Довідка" 4-hit; sleep 1; shot 6-help
 for i in 1 2 3 4 5 6 7; do adb shell input swipe 1200 850 1200 250 1500; sleep 1; shot 6-help-$i; done
 adb shell input keyevent BACK
-tap "Складаний" 4-hit; sleep 1; shot 6b-pocket
+tap "Європейський" 4-hit; sleep 1; shot 6a-list; tap "Складаний" 6a-list; sleep 1; shot 6b-pocket
+tap "Більше на пів" 6b-pocket; sleep 1; shot 6b-custom
 adb shell wm size 1159x2576; adb shell wm density 474; sleep 3; shot 6c-his-screen
+# вузький екран 640×360 dp, потім ще й збільшений шрифт
+adb shell wm size 1080x1920; adb shell wm density 480; sleep 3; shot 6d-small
+tap "Свій кут" 6d-small; sleep 1; shot 6d-small-list; adb shell input keyevent BACK
+adb shell settings put system font_scale 1.3; sleep 3; shot 6e-small-bigfont; adb shell settings put system font_scale 1.0
 adb shell wm size reset; adb shell wm density reset; sleep 3
 adb shell cmd uimode night yes; sleep 3; shot 7-dark
 

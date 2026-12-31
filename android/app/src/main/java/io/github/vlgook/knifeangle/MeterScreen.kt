@@ -6,8 +6,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -23,23 +21,27 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilledTonalIconToggleButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -165,7 +167,6 @@ private fun Fan(angle: Double?, target: Double, hit: Boolean, modifier: Modifier
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -212,19 +213,38 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
                     Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.more))
                 }
             }
-            // тісніші ряди, щоб усі шість ножів було видно без прокрутки
-            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) { FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (k in Knife.entries) FilterChip(
-                    selected = m.knife == k,
-                    onClick = { m.choose(k) },
-                    label = { Text("${stringResource(k.title)} ${k.full}°") },
-                )
-            } }
+            KnifeList(m)
         }
 
         if (m.table == null || m.zeroing) Button({ m.zero() }, Modifier.fillMaxWidth().height(52.dp), enabled = m.hasSensor) {
             ZeroLabel(m)
         } else FilledTonalButton({ m.zero() }, Modifier.fillMaxWidth().height(52.dp)) { ZeroLabel(m) }
+    }
+}
+
+/** Вибір ножа. Після зміни цілі кнопками «−» і «+» тут стоїть «Свій кут». */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun KnifeList(m: Meter) {
+    var open by remember { mutableStateOf(false) }
+    val k = m.knife
+    ExposedDropdownMenuBox(open, { open = it }) {
+        OutlinedTextField(
+            value = if (k != null) "${stringResource(k.title)} ${k.full}°" else stringResource(R.string.knife_custom),
+            onValueChange = {}, readOnly = true, singleLine = true,
+            label = { Text(stringResource(R.string.knife_list), maxLines = 1) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(open) },
+            shape = MaterialTheme.shapes.large,
+            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
+        )
+        ExposedDropdownMenu(open, { open = false }, shape = MaterialTheme.shapes.large) {
+            for (x in Knife.entries) DropdownMenuItem(
+                text = { Text(stringResource(x.title), fontWeight = if (x == k) FontWeight.Bold else null) },
+                trailingIcon = { Text("${x.full}°", style = MaterialTheme.typography.bodyLarge) },
+                onClick = { m.choose(x); open = false },
+                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+            )
+        }
     }
 }
 
