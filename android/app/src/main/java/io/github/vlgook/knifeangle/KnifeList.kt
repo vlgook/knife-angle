@@ -54,9 +54,9 @@ import androidx.compose.ui.window.DialogProperties
 @Composable
 private fun title(k: Knife) = if (k.own) k.name else stringResource(k.title)
 
-/** «40°», але «35,5°». */
+/** «20°», але «17,5°». */
 @Composable
-private fun full(v: Double) = if (v % 1.0 == 0.0) "${v.toInt()}°" else deg(v)
+private fun short(v: Double) = if (v % 1.0 == 0.0) "${v.toInt()}°" else deg(v)
 
 /**
  * Вибір ножа. Список відкривається вікном посеред екрана: випадному меню в горизонтальному
@@ -79,7 +79,7 @@ fun KnifeList(m: Meter) {
         )
         // окремо від назви: довга назва обрізається, кут видно завжди
         if (k != null) Text(
-            full(k.full), Modifier.padding(horizontal = 8.dp),
+            short(k.angle), Modifier.padding(horizontal = 8.dp),
             style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
         )
         Icon(painterResource(R.drawable.ic_drop_down), stringResource(R.string.knife_list))
@@ -138,7 +138,7 @@ private fun KnifeRow(k: Knife, selected: Boolean, onChoose: () -> Unit, onEdit: 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title(k), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(full(k.full), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+        Text(short(k.angle), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
         if (k.own) IconButton(onEdit, Modifier.padding(start = 4.dp)) {
             Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.own_edit, k.name))
         }
@@ -147,11 +147,11 @@ private fun KnifeRow(k: Knife, selected: Boolean, onChoose: () -> Unit, onEdit: 
 
 /** Назва й кут в один рядок: у горизонтальному положенні клавіатура лишає мало місця. */
 @Composable
-internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target * 2, onClose: () -> Unit) {
+internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target, onClose: () -> Unit) {
     var name by remember { mutableStateOf(k?.name ?: "") }
-    val start = full(k?.full ?: prefill).removeSuffix("°")
+    val start = short(k?.angle ?: prefill).removeSuffix("°")
     var angle by remember { mutableStateOf(start) }
-    val parsed = parseFull(angle)
+    val parsed = parseAngle(angle)
     val ok = parsed != null && name.isNotBlank()
     val save = { if (parsed != null && ok) { m.saveOwn(k?.id, name.trim(), parsed); onClose() } }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
@@ -168,7 +168,7 @@ internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target * 2, on
                     )
                     OutlinedTextField(
                         angle, { angle = it.take(5) }, Modifier.width(150.dp), singleLine = true, isError = parsed == null,
-                        label = { Text(stringResource(R.string.own_full), maxLines = 1) }, suffix = { Text("°") },
+                        label = { Text(stringResource(R.string.own_angle), maxLines = 1) }, suffix = { Text("°") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { save() }),
                     )
