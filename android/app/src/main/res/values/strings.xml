@@ -18,7 +18,7 @@
     <string name="advice_ok">Angle is set, start sharpening.</string>
     <string name="advice_up">Raise the rod by %1$s.</string>
     <string name="advice_down">Lower the rod by %1$s.</string>
-    <string name="advice_reversed">The phone seems to be turned around. Point the same end at the blade as on the table.</string>
+    <string name="advice_reversed">The phone stands on its other edge. Place it the same way as on the table.</string>
     <string name="table_line">Table: %1$s to horizontal, zero set at %2$s</string>
     <string name="tilt_line">Now %1$s to horizontal</string>
     <string name="knife_japanese">Japanese</string>
@@ -46,13 +46,13 @@
     <string name="part_knife">knife</string>
     <string name="part_post">post</string>
     <string name="help_what_title">What this app is for</string>
-    <string name="help_what">It turns the phone into an angle gauge for a sharpener that has no scale. The knife table is usually tilted, so the app first stores its tilt, then shows the angle of the stone rod relative to it. That is the sharpening angle.</string>
+    <string name="help_what">It turns the phone into an angle gauge for a sharpener that has no scale. The knife table is usually tilted by 5–7°, with the edge slightly higher than the spine. So the app first stores its tilt, then shows the angle of the stone rod relative to it. That is the sharpening angle.</string>
     <string name="help_fit_title">Which sharpeners it suits</string>
     <string name="help_fit">Works with: sharpeners that have a stone on a rod and a knife resting on a table, such as Edge Pro Apex, Ruixin Pro and their copies.\n\nWorks with a condition: sharpeners with a rotating clamp, such as Hapstone or TSPROF. The clamp needs a flat spot parallel to the blade for the phone edge.\n\nDoes not work with: rolling sharpeners with a magnetic holder (Horl), pull-through and electric sharpeners, or freehand sharpening.</string>
     <string name="help_zero_title">1. Set zero on the table</string>
     <string name="help_zero">Take the knife off. Stand the phone on its long edge without buttons on the table, along the slope from the post outwards. Tap Set zero and keep the phone still until the signal.</string>
     <string name="help_rod_title">2. Measure on the rod</string>
-    <string name="help_rod">Fix the knife and rest the stone on the edge. Stand the same phone edge on the rod, with the same end towards the blade. Move the guide along the post: higher makes the angle bigger, lower makes it smaller. Within ±0.5° of the target you get a sound and a vibration.\n\nRepeat both steps after fitting a stone of another thickness or moving the sharpener.</string>
+    <string name="help_rod">Fix the knife and rest the stone on the edge. Stand the same phone edge on the rod, with the same end towards the blade. The screen must face the same way as in step 1. Move the guide along the post: higher makes the angle bigger, lower makes it smaller. Within ±0.5° of the target you get a sound and a vibration.\n\nRepeat both steps after fitting a stone of another thickness or moving the sharpener.</string>
     <string name="help_square_title">3. Measure opposite the post</string>
     <string name="help_square">View from above. The rod must meet the blade at a right angle. Swing it aside and the phone shows less, although nobody has touched the guide.</string>
     <string name="help_edge_title">Per side and inclusive angle</string>

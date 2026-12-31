@@ -31,11 +31,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -83,7 +85,7 @@ fun MeterScreen(m: Meter) {
             Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(12.dp),
+                .padding(horizontal = 12.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             GaugeCard(m, Modifier.weight(1f).fillMaxHeight())
@@ -210,18 +212,19 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
                     Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.more))
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // тісніші ряди, щоб усі шість ножів було видно без прокрутки
+            CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) { FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (k in Knife.entries) FilterChip(
                     selected = m.knife == k,
                     onClick = { m.choose(k) },
                     label = { Text("${stringResource(k.title)} ${k.full}°") },
                 )
-            }
+            } }
         }
 
-        if (m.table == null || m.zeroing) Button({ m.zero() }, Modifier.fillMaxWidth().height(56.dp), enabled = m.hasSensor) {
+        if (m.table == null || m.zeroing) Button({ m.zero() }, Modifier.fillMaxWidth().height(52.dp), enabled = m.hasSensor) {
             ZeroLabel(m)
-        } else FilledTonalButton({ m.zero() }, Modifier.fillMaxWidth().height(56.dp)) { ZeroLabel(m) }
+        } else FilledTonalButton({ m.zero() }, Modifier.fillMaxWidth().height(52.dp)) { ZeroLabel(m) }
     }
 }
 

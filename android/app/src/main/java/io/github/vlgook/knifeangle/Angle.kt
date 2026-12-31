@@ -29,11 +29,16 @@ fun elevation(x: Double, y: Double, z: Double): Double {
 fun edgeAngle(rod: Double, table: Double): Double = abs(rod - table)
 
 /**
- * Телефон розвернули іншим кінцем: нахили мають різні знаки, і кути додаються замість відніматися.
- * Малі нахили площадки не рахуємо: там знак може змінити звичайний шум.
+ * Яке бокове ребро внизу: 1 або -1, 0 – телефон лежить майже плазом.
+ * Нахили площадки й стрижня можуть мати різні знаки (площадка часто нахилена до стійки на 5–7°),
+ * тому розворот телефона за знаком кута не визначити. А друге ребро внизу видно завжди.
  */
-fun looksReversed(rod: Double, table: Double): Boolean =
-    abs(rod) > 5.0 && abs(table) > 3.0 && rod * table < 0
+fun edgeDown(x: Double, y: Double, z: Double): Int {
+    val k = x / sqrt(x * x + y * y + z * z).coerceAtLeast(1e-6)
+    return if (k > 0.3) 1 else if (k < -0.3) -1 else 0
+}
+
+fun otherEdge(rod: Int, table: Int): Boolean = rod * table < 0
 
 /** Згладжування датчика: середнє за останні [windowMs] і ознака, що телефон лежить нерухомо. */
 class Level(private val windowMs: Long = 800) {
@@ -46,6 +51,8 @@ class Level(private val windowMs: Long = 800) {
     var value: Double? = null
         private set
     var stable = false
+        private set
+    var edge = 0
         private set
 
     /** Не зважати на датчик до [untilMs]: власна вібрація телефона псує вимір. */
@@ -61,6 +68,7 @@ class Level(private val windowMs: Long = 800) {
         while (tMs - q.first().t > windowMs) q.removeFirst()
 
         value = mean(q)
+        edge = edgeDown(q.sumOf { it.x }, q.sumOf { it.y }, q.sumOf { it.z })
         stable = isStable()
     }
 

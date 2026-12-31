@@ -72,12 +72,10 @@ class Meter(context: Context) : SensorEventListener {
             return edgeAngle(t, z)
         }
 
-    val reversed: Boolean
-        get() {
-            val z = table ?: return false
-            val t = tilt ?: return false
-            return looksReversed(t, z)
-        }
+    /** Ребро, на якому обнуляли, і чи стоїть телефон зараз на іншому. */
+    private var tableEdge = prefs.getInt("tableEdge", 0)
+    var reversed by mutableStateOf(false)
+        private set
 
     init {
         // готовий кут могли змінити в новій версії: беремо чинний, а не збережене число
@@ -143,8 +141,9 @@ class Meter(context: Context) : SensorEventListener {
             if (level.stable) {
                 zeroing = false
                 table = v
+                tableEdge = level.edge
                 tableAt = System.currentTimeMillis()
-                prefs.edit().putFloat("table", v.toFloat()).putLong("tableAt", tableAt).apply()
+                prefs.edit().putFloat("table", v.toFloat()).putLong("tableAt", tableAt).putInt("tableEdge", tableEdge).apply()
                 signal.rearm()
                 beep(now)
             } else return
@@ -152,7 +151,8 @@ class Meter(context: Context) : SensorEventListener {
         // крок 0,05°, щоб не перемальовувати екран через непомітні зміни
         tilt = (v * 20).roundToInt() / 20.0
         val z = table ?: return
-        if (!looksReversed(v, z) && signal.update(now, edgeAngle(v, z), target)) beep(now)
+        reversed = otherEdge(level.edge, tableEdge)
+        if (!reversed && signal.update(now, edgeAngle(v, z), target)) beep(now)
     }
 
     private fun beep(now: Long) {

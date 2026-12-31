@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Перевірка на емуляторі: площадка 12° до горизонту, потім стрижень під різними кутами.
+# Перевірка на емуляторі: площадка -6° (до стійки), потім стрижень під різними кутами.
 set -u
 mkdir -p shots
 adb shell settings put global hide_error_dialogs 1
@@ -23,26 +23,28 @@ for n in re.findall(r"<node[^>]*>",x):
 P
 ); adb shell input tap $b; }
 
-tilt 12
+tilt -6
 adb shell am start -W -n io.github.vlgook.knifeangle/.MainActivity; sleep 4
 shot 1-start
 tap "Обнулити" 1-start; sleep 3
 shot 2-zeroed
-tilt 28.6; shot 3-below
+tilt 10.6; shot 3-below
 # сигнал: час вібрацій застосунку з системного журналу до цілі, на тремтливій цілі та після неї
 vib() { { echo "== $1, now $(adb shell date +%T.%N)"; adb shell dumpsys vibrator_manager | grep 'knifeangle' | grep -oE 'startTime: [^,]*|count[^,]*|durationMs: [0-9]+|status: [a-z_]+' | paste -sd' '; } >> shots/signal.txt; }
 vib before
-for i in $(seq 1 25); do for a in 31 33; do
+for i in $(seq 1 25); do for a in 13 15; do
   adb emu sensor set acceleration "$(awk -v a=$a 'BEGIN{r=a*3.14159265/180; printf "%.4f:%.4f:0", 9.80665*cos(r), 9.80665*sin(r)}')" >/dev/null; done; done
 vib shaky
-tilt 32; shot 4-hit
+tilt 14; shot 4-hit
 vib steady
-tilt -32; shot 5-reversed
-tilt 32
+adb emu sensor set acceleration -9.52:-2.37:0; sleep 2; shot 5-reversed
+tilt 14
 tap "Довідка" 4-hit; sleep 1; shot 6-help
 for i in 1 2 3 4 5 6 7; do adb shell input swipe 1200 850 1200 250 1500; sleep 1; shot 6-help-$i; done
 adb shell input keyevent BACK
 tap "Складаний" 4-hit; sleep 1; shot 6b-pocket
+adb shell wm size 1159x2576; adb shell wm density 474; sleep 3; shot 6c-his-screen
+adb shell wm size reset; adb shell wm density reset; sleep 3
 adb shell cmd uimode night yes; sleep 3; shot 7-dark
 
 # оновлення: ставимо збірку 0.0.1, застосунок має знайти реліз, завантажити його й віддати інсталятору

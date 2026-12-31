@@ -34,10 +34,22 @@ class AngleTest {
         assertEquals(20.0, edgeAngle(12.0, -8.0), 1e-9)
     }
 
-    @Test fun reversedPhone() {
-        assertTrue(looksReversed(-32.0, 12.0))
-        assertFalse(looksReversed(32.0, 12.0))
-        assertFalse(looksReversed(20.0, -1.0))
+    @Test fun tableTiltedTowardsPost() {
+        // площадка -6°, стрижень +14°: це 20°, і телефон стоїть правильно
+        val l = Level()
+        feed(l, -6.0, 0, 1000); val table = l.value!!; val e = l.edge
+        feed(l, 14.0, 5000, 1000)
+        assertEquals(20.0, edgeAngle(l.value!!, table), 1e-6)
+        assertFalse(otherEdge(l.edge, e))
+    }
+
+    @Test fun otherEdgeIsNoticed() {
+        val (x, y, z) = g(14.0, 10.0)
+        assertEquals(1, edgeDown(x, y, z))
+        val (x2, y2, z2) = g(14.0, 175.0)
+        assertTrue(otherEdge(edgeDown(x2, y2, z2), 1))
+        val (x3, y3, z3) = g(14.0, 88.0)
+        assertFalse(otherEdge(edgeDown(x3, y3, z3), 1))
     }
 
     @Test fun noisyBiasedSensorStillGivesAngle() {

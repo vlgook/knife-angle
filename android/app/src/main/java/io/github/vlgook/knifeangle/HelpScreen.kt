@@ -91,13 +91,13 @@ private fun HelpCard(title: Int, text: Int, picture: (DrawScope.() -> Unit)? = n
     }
 }
 
-// Малюнки: поле 300×210 умовних одиниць, кольори з теми. Площадка нахилена на 12°, стрижень на 32°.
+// Малюнки: поле 300×210 умовних одиниць, кольори з теми. Площадка нахилена до стійки на 6°, стрижень від неї на 14°: разом 20°.
 private const val W = 300f
 private const val H = 210f
-private const val TABLE = 12f
-private const val ROD = 32f
-private val HINGE = Offset(40f, 118f)
-private val EDGE = Offset(221f, 156.5f)
+private const val TABLE = -6f
+private const val ROD = 14f
+private val HINGE = Offset(40f, 160f)
+private val EDGE = Offset(224f, 140.7f)
 
 private class Art(
     val m: TextMeasurer, val ink: Color, val metal: Color, val knife: Color, val stone: Color,
@@ -125,9 +125,9 @@ private fun DrawScope.label(a: Art, s: String, center: Offset, color: Color = a.
 /** Стійка з напрямною і похила площадка, вигляд збоку. */
 private fun DrawScope.stand(a: Art) {
     drawLine(a.metal, Offset(12f, 200f), Offset(150f, 200f), 7f, StrokeCap.Round)
-    drawLine(a.metal, Offset(HINGE.x, 200f), Offset(HINGE.x, 14f), 6f, StrokeCap.Round)
+    drawLine(a.metal, Offset(HINGE.x, 200f), Offset(HINGE.x, 45f), 6f, StrokeCap.Round)
     rotate(TABLE, HINGE) { drawLine(a.metal, HINGE + Offset(0f, 4f), HINGE + Offset(150f, 4f), 8f, StrokeCap.Round) }
-    drawCircle(a.accent, 8f, Offset(HINGE.x, 31.5f))
+    drawCircle(a.accent, 8f, Offset(HINGE.x, 84.5f))
 }
 
 private fun DrawScope.knife(a: Art) = rotate(TABLE, HINGE) {
@@ -140,7 +140,7 @@ private fun DrawScope.knife(a: Art) = rotate(TABLE, HINGE) {
 
 private fun DrawScope.rod(a: Art) = rotate(ROD, EDGE) {
     drawRect(a.stone, EDGE + Offset(-38f, -8f), Size(70f, 8f))
-    drawLine(a.metal, EDGE + Offset(-228f, -10f), EDGE + Offset(44f, -10f), 4f, StrokeCap.Round)
+    drawLine(a.metal, EDGE + Offset(-200f, -10f), EDGE + Offset(44f, -10f), 4f, StrokeCap.Round)
     drawLine(a.ink, EDGE + Offset(44f, -10f), EDGE + Offset(66f, -10f), 11f, StrokeCap.Round)
 }
 
@@ -154,12 +154,12 @@ private fun DrawScope.phone(a: Art, at: Offset, text: String) {
 
 private fun DrawScope.parts(a: Art) {
     stand(a); knife(a); rod(a)
-    label(a, a.guide, Offset(88f, 24f))
-    label(a, a.rod, Offset(160f, 78f))
-    label(a, a.stoneName, Offset(258f, 134f))
-    label(a, a.knifeName, Offset(214f, 180f))
-    label(a, a.table, Offset(112f, 160f))
-    label(a, a.post, Offset(72f, 186f))
+    label(a, a.guide, Offset(84f, 74f))
+    label(a, a.rod, Offset(158f, 96f))
+    label(a, a.stoneName, Offset(258f, 116f))
+    label(a, a.knifeName, Offset(212f, 166f))
+    label(a, a.table, Offset(134f, 172f))
+    label(a, a.post, Offset(70f, 184f))
 }
 
 private fun DrawScope.zeroStep(a: Art) {
@@ -174,7 +174,7 @@ private fun DrawScope.rodStep(a: Art) {
     stand(a); knife(a); rod(a)
     rotate(ROD, EDGE) { phone(a, EDGE + Offset(-178f, -13f), a.twenty) }
     drawArc(a.accent, 180f + TABLE, ROD - TABLE, false, EDGE - Offset(88f, 88f), Size(176f, 176f), style = Stroke(3f))
-    label(a, a.twenty, Offset(120f, 117f), a.accent, 14f, true)
+    label(a, a.twenty, Offset(121f, 131f), a.accent, 14f, true)
 }
 
 /** Вигляд згори: стрижень навпроти стійки дає правильний кут, збоку – менший. */
