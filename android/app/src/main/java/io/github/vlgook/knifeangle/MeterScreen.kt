@@ -50,6 +50,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -172,10 +174,13 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
                 stringResource(R.string.app_name),
                 Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1,
             )
-            FilledTonalIconToggleButton(m.sound, { m.toggleSound() }) {
+            // TalkBack читає «увімкнено»/«вимкнено»: назва кнопки однакова в обох станах
+            val on = stringResource(R.string.state_on)
+            val off = stringResource(R.string.state_off)
+            FilledTonalIconToggleButton(m.sound, { m.toggleSound() }, Modifier.semantics { stateDescription = if (m.sound) on else off }) {
                 Icon(painterResource(if (m.sound) R.drawable.ic_sound else R.drawable.ic_sound_off), stringResource(R.string.sound))
             }
-            FilledTonalIconToggleButton(m.vibration, { m.toggleVibration() }) {
+            FilledTonalIconToggleButton(m.vibration, { m.toggleVibration() }, Modifier.semantics { stateDescription = if (m.vibration) on else off }) {
                 Icon(painterResource(R.drawable.ic_vibration), stringResource(R.string.vibration))
             }
             IconButton(onHelp) { Icon(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
