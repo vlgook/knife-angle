@@ -30,7 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,9 +64,9 @@ private fun short(v: Double) = if (v % 1.0 == 0.0) "${v.toInt()}°" else deg(v)
  */
 @Composable
 fun KnifeList(m: Meter) {
-    var open by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf(false) }
-    var edited by remember { mutableStateOf<Knife?>(null) }
+    var open by rememberSaveable { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf(false) }
+    var editedId by rememberSaveable { mutableStateOf<String?>(null) }
     val k = m.knife
     OutlinedButton(
         { open = true }, Modifier.fillMaxWidth().height(48.dp),
@@ -92,7 +92,7 @@ fun KnifeList(m: Meter) {
                         stringResource(R.string.knife_list), Modifier.weight(1f),
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (m.ownKnives.size < OWN_KNIVES_MAX) TextButton({ edited = null; editing = true; open = false }) {
+                    if (m.ownKnives.size < OWN_KNIVES_MAX) TextButton({ editedId = null; editing = true; open = false }) {
                         Icon(painterResource(R.drawable.ic_plus), null)
                         Text(stringResource(R.string.own_add), Modifier.padding(start = 4.dp))
                     }
@@ -103,13 +103,13 @@ fun KnifeList(m: Meter) {
                     for (x in m.ownKnives + STANDARD_KNIVES) KnifeRow(
                         x, x.id == k?.id,
                         onChoose = { m.choose(x); open = false },
-                        onEdit = { edited = x; editing = true; open = false },
+                        onEdit = { editedId = x.id; editing = true; open = false },
                     )
                 }
             }
         }
     }
-    if (editing) KnifeEditor(m, edited) { editing = false }
+    if (editing) KnifeEditor(m, m.ownKnives.find { it.id == editedId }) { editing = false }
 }
 
 /** Смуга прокрутки. Видно весь час, доки вміст не вміщується: інакше нижні рядки легко не помітити. */
@@ -148,9 +148,10 @@ private fun KnifeRow(k: Knife, selected: Boolean, onChoose: () -> Unit, onEdit: 
 /** Назва й кут в один рядок: у горизонтальному положенні клавіатура лишає мало місця. */
 @Composable
 internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target, onClose: () -> Unit) {
-    var name by remember { mutableStateOf(k?.name ?: "") }
+    var name by rememberSaveable { mutableStateOf(k?.name ?: "") }
     val start = short(k?.angle ?: prefill).removeSuffix("°")
-    var angle by remember { mutableStateOf(start) }
+    var angle by rememberSaveable { mutableStateOf(start) }
+    var sure by rememberSaveable { mutableStateOf(false) }
     val parsed = parseAngle(angle)
     val ok = parsed != null && name.isNotBlank()
     val save = { if (parsed != null && ok) { m.saveOwn(k?.id, name.trim(), parsed); onClose() } }
@@ -175,9 +176,10 @@ internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target, onClos
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (k != null) TextButton(
-                        { m.deleteOwn(k.id); onClose() },
+                        // видалення не скасувати, тому другий дотик – підтвердження
+                        { if (sure) { m.deleteOwn(k.id); onClose() } else sure = true },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) { Text(stringResource(R.string.own_delete)) }
+                    ) { Text(stringResource(if (sure) R.string.own_delete_sure else R.string.own_delete), maxLines = 1) }
                     if (parsed == null) Text(
                         stringResource(R.string.own_range), Modifier.weight(1f).padding(horizontal = 8.dp),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,

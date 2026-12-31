@@ -128,4 +128,13 @@ class AngleTest {
         assertEquals(40.0, parseAngle("40.0")!!, 0.0)
         for (bad in listOf("", "7.4", "41", "-30", "abc", "NaN", "Infinity", "3 5")) assertEquals(bad, null, parseAngle(bad))
     }
+
+    @Test fun oldMeasurementsExpire() {
+        val h = 3600_000L
+        assertTrue(isFresh(100 * h, 100 * h))
+        assertTrue(isFresh(100 * h, 112 * h))
+        assertFalse(isFresh(100 * h, 112 * h + 1))
+        assertFalse(isFresh(100 * h, 99 * h))  // годинник перевели назад
+        assertFalse(isFresh(0, 100 * h))       // час не записано: дані зі старої версії
+    }
 }

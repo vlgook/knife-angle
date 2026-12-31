@@ -6,39 +6,32 @@ on:
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
+# Порядок: збірка → перевірка на емуляторі → реліз. Писати в репозиторій можуть лише два останні завдання,
+# у них немає сторонніх дій. Сторонні дії закріплено за точним комітом: мітку можна підмінити, коміт ні.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      signed: ${{ steps.apk.outputs.signed }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
         with:
           gradle-version: '8.14.3'
 
-      # Ключ підпису створюється один раз і зберігається в репозиторії зашифрованим паролем із секрету KNIFE_KEY_PASS.
-      # Без секрету збирається лише перевірочний APK з тимчасовим ключем, реліз не публікується.
-      - name: Signing key
-        env:
-          KNIFE_KEY_PASS: ${{ secrets.KNIFE_KEY_PASS }}
-        run: |
-          if [ -n "$KNIFE_KEY_PASS" ] && [ ! -f android/release.p12 ]; then
-            keytool -genkeypair -keystore android/release.p12 -storetype PKCS12 -alias knife -keyalg RSA -keysize 3072 \
-              -validity 12000 -storepass "$KNIFE_KEY_PASS" -keypass "$KNIFE_KEY_PASS" -dname "CN=Knife Angle, O=vlgook"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add android/release.p12
-            git commit -m "Android signing key (encrypted with the KNIFE_KEY_PASS secret)"
-            git push
-          fi
-
+      # Ключ підпису android/release.p12 зашифровано паролем із секрету KNIFE_KEY_PASS.
+      # Без ключа чи секрету збирається лише перевірочний APK з тимчасовим ключем, реліз не публікується.
       - name: Test and build
+        id: apk
         env:
           KNIFE_KEY_PASS: ${{ secrets.KNIFE_KEY_PASS }}
           KNIFE_VERSION_CODE: ${{ github.run_number }}
@@ -51,35 +44,20 @@ jobs:
           KNIFE_VERSION_CODE=1 KNIFE_VERSION_NAME=0.0.1 gradle -p android assembleRelease --no-daemon 2>&1 | tee -a build.log
           cp android/app/build/outputs/apk/release/app-release.apk Knife-Angle-old.apk
           $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs Knife-Angle.apk | tee -a build.log | head -4
+          if grep -q 'CN=Knife Angle, O=vlgook' build.log; then echo signed=true >> "$GITHUB_OUTPUT"; fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: Knife-Angle-apk
           path: Knife-Angle*.apk
-
-      # реліз публікується, коли в android/VERSION новий номер, для якого ще немає релізу
-      - name: Publish release
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          KNIFE_KEY_PASS: ${{ secrets.KNIFE_KEY_PASS }}
-        run: |
-          V="$(tr -d ' \n' < android/VERSION)"
-          if [ -z "$KNIFE_KEY_PASS" ] || [ ! -f android/release.p12 ]; then echo "::warning::No release signing key – not publishing"; exit 0; fi
-          if gh release view "v$V" >/dev/null 2>&1; then echo "Release v$V exists"; exit 0; fi
-          gh release create "v$V" Knife-Angle.apk --target "$GITHUB_SHA" --latest --title "Кут заточки $V" --notes-file "android/notes/$V.md"
-
-      # журнал збирання – в окрему гілку ci-log, щоб його можна було прочитати без входу в GitHub
-      - name: Save build log
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          mkdir -p /tmp/ci && cp build.log /tmp/ci/ 2>/dev/null || echo "no build.log" > /tmp/ci/build.log
-          echo "${{ job.status }} run=${{ github.run_number }} ref=${{ github.ref }} sha=${{ github.sha }}" > /tmp/ci/status
-          cd /tmp/ci && git init -q && git checkout -q -b ci-log && git add . \
-            && git -c user.name=ci -c user.email=ci@localhost commit -qm "log ${{ github.run_number }}" \
-            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-log
+        with:
+          name: build-log
+          path: build.log
 
-  # Емулятор: подає датчику реальні нахили (площадка 12°, стрижень 32°) і знімає екран у гілку ci-shots
+  # Емулятор: подає датчику нахили площадки й стрижня, знімає екрани.
+  # Падає, якщо застосунок збійнув, не запустився або не зміг оновитися: тоді релізу не буде.
   screens:
     needs: build
     runs-on: ubuntu-latest
@@ -97,7 +75,7 @@ jobs:
       # API GitHub тут недоступний навмисно: оновлення має пройти запасним шляхом, через сторінку релізу
       - name: Block GitHub API
         run: echo "127.0.0.2 api.github.com" | sudo tee -a /etc/hosts
-      - uses: reactivecircus/android-emulator-runner@v2
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
           target: google_apis
@@ -105,9 +83,57 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: bash android/screens.sh
-      - name: Save screenshots
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: shots
+          path: shots
+
+  # реліз публікується, коли в android/VERSION новий номер, для якого ще немає релізу
+  release:
+    needs: [build, screens]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Knife-Angle-apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNED: ${{ needs.build.outputs.signed }}
         run: |
-          mkdir -p shots && cd shots && git init -q && git checkout -q -b ci-shots && git add . \
-            && git -c user.name=ci -c user.email=ci@localhost commit -qm "shots ${{ github.run_number }}" --allow-empty \
-            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-shots
+          V="$(tr -d ' \n' < android/VERSION)"
+          if [ "$SIGNED" != true ]; then echo "::warning::No release signing key – not publishing"; exit 0; fi
+          if gh release view "v$V" >/dev/null 2>&1; then echo "Release v$V exists"; exit 0; fi
+          gh release create "v$V" Knife-Angle.apk --target "$GITHUB_SHA" --latest --title "Кут заточки $V" --notes-file "android/notes/$V.md"
+
+  # журнал і знімки – в окремі гілки ci-log і ci-shots, щоб їх можна було прочитати без входу в GitHub
+  reports:
+    needs: [build, screens, release]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: in
+      - name: Push reports
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p log shots
+          cp in/build-log/build.log log/ 2>/dev/null || echo "no build.log" > log/build.log
+          echo "build=${{ needs.build.result }} screens=${{ needs.screens.result }} release=${{ needs.release.result }} run=${{ github.run_number }} sha=${{ github.sha }}" > log/status
+          cp -r in/shots/. shots/ 2>/dev/null || true
+          put() { ( cd "$1" && git init -q && git checkout -q -b "$2" && git add . \
+            && git -c user.name=ci -c user.email=ci@localhost commit -qm "$1 ${{ github.run_number }}" --allow-empty \
+            && git push -qf "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" "$2" ); }
+          put shots ci-shots
+          put log ci-log
