@@ -41,9 +41,9 @@ jobs:
           gradle -p android testReleaseUnitTest assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
           cp android/app/build/outputs/apk/release/app-release.apk Knife-Angle.apk
           BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
-          IFS=. read -r A B C < <(tr -d ' \n' < android/VERSION)
+          IFS=. read -r A B C <<< "$(tr -d ' \n' < android/VERSION)"
           CODE=$((A * 10000 + B * 100 + ${C:-0}))
-          "$BT/aapt2" dump badging Knife-Angle.apk | head -1 | tee -a build.log | grep -q "versionCode='$CODE'" \
+          "$BT/aapt2" dump badging "Knife-Angle.apk" > badging.txt && head -1 badging.txt | tee -a build.log && grep -q "versionCode='$CODE'" badging.txt \
             || { echo "Knife-Angle.apk: versionCode is not $CODE" | tee -a build.log; exit 1; }
           # та сама програма з номером 0.0.1: на ній емулятор перевіряє оновлення
           KNIFE_VERSION_CODE=1 KNIFE_VERSION_NAME=0.0.1 gradle -p android assembleRelease --no-daemon 2>&1 | tee -a build.log
