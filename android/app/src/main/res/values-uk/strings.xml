@@ -91,6 +91,6 @@
     <string name="knife_outdoor">Туристичний, мисливський</string>
     <string name="knife_edc">EDC / кишеньковий</string>
     <string name="knife_tactical">Тактичний</string>
-    <string name="knife_craft">Для дерева, шкіри</string>
+    <string name="knife_craft">Сікач, для дерева, шкіри</string>
     <string name="knife_frozen">Для замороженого</string>
 </resources>

@@ -18,8 +18,8 @@ val STANDARD_KNIVES = listOf(
     Knife("EDC", 30.0, R.string.knife_edc),
     Knife("POCKET", 35.0, R.string.knife_outdoor),
     Knife("TACTICAL", 40.0, R.string.knife_tactical),
-    Knife("FROZEN", 40.0, R.string.knife_frozen), // 35–45°, взято середину
-    Knife("CRAFT", 50.0, R.string.knife_craft),
+    Knife("FROZEN", 45.0, R.string.knife_frozen),
+    Knife("CLEAVER", 50.0, R.string.knife_craft),
 )
 
 const val OWN_KNIVES_MAX = 5
