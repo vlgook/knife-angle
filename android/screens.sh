@@ -28,21 +28,21 @@ adb shell am start -W -n io.github.vlgook.knifeangle/.MainActivity; sleep 4
 shot 1-start
 tap "Обнулити" 1-start; sleep 3
 shot 2-zeroed
-tilt 10.6; shot 3-below
+tilt 3.1; shot 3-below
 # сигнал: час вібрацій застосунку з системного журналу до цілі, на тремтливій цілі та після неї
 vib() { { echo "== $1, now $(adb shell date +%T.%N)"; adb shell dumpsys vibrator_manager | grep 'knifeangle' | grep -oE 'startTime: [^,]*|count[^,]*|durationMs: [0-9]+|status: [a-z_]+' | paste -sd' '; } >> shots/signal.txt; }
 vib before
-for i in $(seq 1 25); do for a in 13 15; do
+for i in $(seq 1 25); do for a in 5.5 7.5; do
   adb emu sensor set acceleration "$(awk -v a=$a 'BEGIN{r=a*3.14159265/180; printf "%.4f:%.4f:0", 9.80665*cos(r), 9.80665*sin(r)}')" >/dev/null; done; done
 vib shaky
-tilt 14; shot 4-hit
+tilt 6.5; shot 4-hit
 vib steady
 adb emu sensor set acceleration -9.52:-2.37:0; sleep 2; shot 5-reversed
 tilt 14
 tap "Довідка" 4-hit; sleep 1; shot 6-help
 for i in 1 2 3 4 5 6 7 8 9 10; do adb shell input swipe 1200 850 1200 250 1500; sleep 1; shot 6-help-$i; done
 adb shell input keyevent BACK
-tap "Європейський" 4-hit; sleep 1; shot 6a-list; tap "Туристичний" 6a-list; sleep 1; shot 6b-pocket
+tap "Шеф-ніж" 4-hit; sleep 1; shot 6a-list; tap "Туристичний" 6a-list; sleep 1; shot 6b-pocket
 tap "Більше на пів" 6b-pocket; sleep 1; shot 6b-custom
 # свої ножі: додати, побачити в списку, змінити, видалити
 tap "Свій кут" 6b-custom; sleep 1; shot 6f-list; tap "Додати свій" 6f-list; sleep 1; shot 6g-new

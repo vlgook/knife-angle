@@ -12,13 +12,14 @@ class Knife(val id: String, val full: Double, val title: Int = 0, val name: Stri
 }
 
 val STANDARD_KNIVES = listOf(
-    Knife("FILLET", 20.0, R.string.knife_fillet),
-    Knife("EDC", 25.0, R.string.knife_edc),
-    Knife("JAPANESE", 30.0, R.string.knife_japanese),
+    Knife("FILLET", 15.0, R.string.knife_fillet),
+    Knife("JAPANESE", 20.0, R.string.knife_japanese),
+    Knife("EUROPEAN", 25.0, R.string.knife_european),
+    Knife("EDC", 30.0, R.string.knife_edc),
     Knife("POCKET", 35.0, R.string.knife_outdoor),
-    Knife("EUROPEAN", 40.0, R.string.knife_european),
-    Knife("HUNTING", 44.0, R.string.knife_hunting),
-    Knife("CLEAVER", 50.0, R.string.knife_cleaver),
+    Knife("TACTICAL", 40.0, R.string.knife_tactical),
+    Knife("FROZEN", 40.0, R.string.knife_frozen), // 35–45°, взято середину
+    Knife("CRAFT", 50.0, R.string.knife_craft),
 )
 
 const val OWN_KNIVES_MAX = 5
