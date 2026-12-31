@@ -4,7 +4,7 @@
     <string name="per_side">на сторону</string>
     <string name="full_angle">повний %1$s</string>
     <string name="target">Ціль на сторону</string>
-    <string name="target_full">повний кут леза %1$s</string>
+    <string name="target_full">повний %1$s</string>
     <string name="less">Менше на пів градуса</string>
     <string name="more">Більше на пів градуса</string>
     <string name="sound">Звук</string>
@@ -19,7 +19,7 @@
     <string name="advice_up">Підніми стрижень на %1$s.</string>
     <string name="advice_down">Опусти стрижень на %1$s.</string>
     <string name="advice_reversed">Телефон стоїть на іншому ребрі. Постав його так само, як на площадці.</string>
-    <string name="table_line">Площадка: %1$s до горизонту, обнулено о %2$s</string>
+    <string name="table_line">Площадка %1$s, обнулено о %2$s</string>
     <string name="tilt_line">Зараз %1$s до горизонту</string>
     <string name="knife_japanese">Японський</string>
     <string name="knife_fillet">Філейний</string>

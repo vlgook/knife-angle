@@ -3,6 +3,16 @@ package io.github.vlgook.knifeangle
 import android.text.format.DateFormat
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,10 +31,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilledTonalIconToggleButton
@@ -33,15 +39,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -186,7 +189,9 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
 
         // підказка поза прокруткою: її має бути видно на будь-якому екрані
         Column {
-            Text(advice(m), style = MaterialTheme.typography.bodyLarge, minLines = 2)
+            Text(advice(m), style = MaterialTheme.typography.bodyLarge,
+                // місце на два рядки, щоб розкладка не стрибала; зі збільшеним шрифтом його бракує
+                minLines = if (LocalConfiguration.current.fontScale > 1.15f) 1 else 2)
             TableLine(m)
         }
 
@@ -196,7 +201,7 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.target), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.target), style = MaterialTheme.typography.titleSmall)
                     Text(
                         stringResource(R.string.target_full, deg(m.target * 2)),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -206,7 +211,7 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
                     Icon(painterResource(R.drawable.ic_minus), stringResource(R.string.less))
                 }
                 Text(
-                    deg(m.target), Modifier.padding(horizontal = 4.dp).size(width = 88.dp, height = 36.dp),
+                    deg(m.target), Modifier.widthIn(min = 76.dp),
                     style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 1,
                 )
                 FilledTonalIconButton({ m.changeTarget(0.5) }) {
@@ -222,28 +227,44 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
     }
 }
 
-/** Вибір ножа. Після зміни цілі кнопками «−» і «+» тут стоїть «Свій кут». */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Вибір ножа. Список відкривається вікном посеред екрана: випадному меню в горизонтальному
+ * положенні бракує висоти, видно лише два рядки. Після «−» і «+» тут стоїть «Свій кут».
+ */
 @Composable
 private fun KnifeList(m: Meter) {
-    var open by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
     val k = m.knife
-    ExposedDropdownMenuBox(open, { open = it }) {
-        OutlinedTextField(
-            value = if (k != null) "${stringResource(k.title)} ${k.full}°" else stringResource(R.string.knife_custom),
-            onValueChange = {}, readOnly = true, singleLine = true,
-            label = { Text(stringResource(R.string.knife_list), maxLines = 1) },
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(open) },
-            shape = MaterialTheme.shapes.large,
-            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
+    OutlinedButton(
+        { open = true }, Modifier.fillMaxWidth().height(48.dp),
+        shape = MaterialTheme.shapes.large, contentPadding = PaddingValues(start = 16.dp, end = 12.dp),
+    ) {
+        Text(
+            if (k != null) "${stringResource(k.title)} ${k.full}°" else stringResource(R.string.knife_custom),
+            Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1,
         )
-        ExposedDropdownMenu(open, { open = false }, shape = MaterialTheme.shapes.large) {
-            for (x in Knife.entries) DropdownMenuItem(
-                text = { Text(stringResource(x.title), fontWeight = if (x == k) FontWeight.Bold else null) },
-                trailingIcon = { Text("${x.full}°", style = MaterialTheme.typography.bodyLarge) },
-                onClick = { m.choose(x); open = false },
-                contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-            )
+        Icon(painterResource(R.drawable.ic_drop_down), stringResource(R.string.knife_list))
+    }
+    if (open) Dialog({ open = false }) {
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column(Modifier.width(320.dp).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+                Text(
+                    stringResource(R.string.knife_list), Modifier.padding(horizontal = 24.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                for (x in Knife.entries) Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(if (x == k) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
+                        .selectable(x == k, role = Role.RadioButton) { m.choose(x); open = false }
+                        .heightIn(min = 44.dp)
+                        .padding(horizontal = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(x.title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Text("${x.full}°", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                }
+            }
         }
     }
 }

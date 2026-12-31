@@ -19,7 +19,7 @@
     <string name="advice_up">Raise the rod by %1$s.</string>
     <string name="advice_down">Lower the rod by %1$s.</string>
     <string name="advice_reversed">The phone stands on its other edge. Place it the same way as on the table.</string>
-    <string name="table_line">Table: %1$s to horizontal, zero set at %2$s</string>
+    <string name="table_line">Table %1$s, zero set at %2$s</string>
     <string name="tilt_line">Now %1$s to horizontal</string>
     <string name="knife_japanese">Japanese</string>
     <string name="knife_fillet">Fillet</string>
