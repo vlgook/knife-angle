@@ -13,8 +13,9 @@ class Knife(val id: String, val full: Double, val title: Int = 0, val name: Stri
 
 val STANDARD_KNIVES = listOf(
     Knife("FILLET", 20.0, R.string.knife_fillet),
+    Knife("EDC", 25.0, R.string.knife_edc),
     Knife("JAPANESE", 30.0, R.string.knife_japanese),
-    Knife("POCKET", 35.0, R.string.knife_pocket),
+    Knife("POCKET", 35.0, R.string.knife_outdoor),
     Knife("EUROPEAN", 40.0, R.string.knife_european),
     Knife("HUNTING", 44.0, R.string.knife_hunting),
     Knife("CLEAVER", 50.0, R.string.knife_cleaver),

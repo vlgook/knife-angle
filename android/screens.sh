@@ -42,7 +42,7 @@ tilt 14
 tap "Довідка" 4-hit; sleep 1; shot 6-help
 for i in 1 2 3 4 5 6 7 8 9 10; do adb shell input swipe 1200 850 1200 250 1500; sleep 1; shot 6-help-$i; done
 adb shell input keyevent BACK
-tap "Європейський" 4-hit; sleep 1; shot 6a-list; tap "Складаний" 6a-list; sleep 1; shot 6b-pocket
+tap "Європейський" 4-hit; sleep 1; shot 6a-list; tap "Туристичний" 6a-list; sleep 1; shot 6b-pocket
 tap "Більше на пів" 6b-pocket; sleep 1; shot 6b-custom
 # свої ножі: додати, побачити в списку, змінити, видалити
 tap "Свій кут" 6b-custom; sleep 1; shot 6f-list; tap "Додати свій" 6f-list; sleep 1; shot 6g-new

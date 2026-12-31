@@ -24,7 +24,8 @@
     <string name="knife_japanese">Japanese</string>
     <string name="knife_fillet">Fillet</string>
     <string name="knife_european">Western</string>
-    <string name="knife_pocket">Pocket</string>
+    <string name="knife_outdoor">Outdoor</string>
+    <string name="knife_edc">Folding / EDC</string>
     <string name="knife_hunting">Hunting</string>
     <string name="knife_cleaver">Cleaver</string>
     <string name="version">Version %1$s</string>

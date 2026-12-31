@@ -24,7 +24,8 @@
     <string name="knife_japanese">Японський</string>
     <string name="knife_fillet">Філейний</string>
     <string name="knife_european">Європейський</string>
-    <string name="knife_pocket">Складаний</string>
+    <string name="knife_outdoor">Туристичний</string>
+    <string name="knife_edc">Складаний / EDC</string>
     <string name="knife_hunting">Мисливський</string>
     <string name="knife_cleaver">Сікач</string>
     <string name="version">Версія %1$s</string>
