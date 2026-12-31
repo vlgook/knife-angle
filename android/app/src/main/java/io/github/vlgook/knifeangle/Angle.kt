@@ -115,7 +115,7 @@ class TargetSignal(private val tolerance: Double = TOLERANCE, private val holdMs
 }
 
 const val TOLERANCE = 0.5
-const val TARGET_MIN = 8.0
+const val TARGET_MIN = 7.5
 const val TARGET_MAX = 40.0
 
 fun stepTarget(v: Double, step: Double): Double =

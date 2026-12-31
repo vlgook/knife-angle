@@ -68,9 +68,14 @@ fun KnifeList(m: Meter) {
         shape = MaterialTheme.shapes.large, contentPadding = PaddingValues(start = 16.dp, end = 12.dp),
     ) {
         Text(
-            if (k != null) "${title(k)} ${full(k.full)}" else stringResource(R.string.knife_custom),
+            if (k != null) title(k) else stringResource(R.string.knife_custom),
             Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        // окремо від назви: довга назва обрізається, кут видно завжди
+        if (k != null) Text(
+            full(k.full), Modifier.padding(horizontal = 8.dp),
+            style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
         )
         Icon(painterResource(R.drawable.ic_drop_down), stringResource(R.string.knife_list))
     }
@@ -112,7 +117,7 @@ private fun KnifeRow(k: Knife, selected: Boolean, onChoose: () -> Unit, onEdit: 
             .padding(start = 24.dp, end = if (k.own) 8.dp else 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title(k), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(title(k), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(full(k.full), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
         if (k.own) IconButton(onEdit, Modifier.padding(start = 4.dp)) {
             Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.own_edit, k.name))

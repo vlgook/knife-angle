@@ -21,13 +21,6 @@
     <string name="advice_reversed">The phone stands on its other edge. Place it the same way as on the table.</string>
     <string name="table_line">Table %1$s, zero set at %2$s</string>
     <string name="tilt_line">Now %1$s to horizontal</string>
-    <string name="knife_japanese">Japanese</string>
-    <string name="knife_fillet">Fillet</string>
-    <string name="knife_european">Western</string>
-    <string name="knife_outdoor">Outdoor</string>
-    <string name="knife_edc">Folding / EDC</string>
-    <string name="knife_hunting">Hunting</string>
-    <string name="knife_cleaver">Cleaver</string>
     <string name="version">Version %1$s</string>
     <string name="author">Volodymyr Huk</string>
     <string name="update_title">Version %1$s is available</string>
@@ -66,7 +59,7 @@
     <string name="own_full">Inclusive angle</string>
     <string name="own_delete">Delete</string>
     <string name="own_save">Save</string>
-    <string name="own_range">Inclusive angle from 16° to 80°</string>
+    <string name="own_range">Inclusive angle from 15° to 80°</string>
     <string name="zero_short">Set zero</string>
     <string name="capture">Capture</string>
     <string name="advice_capturing">Hold the phone on the rod, capturing.</string>
@@ -92,4 +85,12 @@
     <string name="help_marker">Colour the bevel, the narrow strip along the edge, with a marker. Make a few strokes and see where the ink is gone. Only at the top, away from the edge: raise the rod. Only at the edge: lower it. Gone across the full width: you have the angle.\n\nStand the phone on the rod, tap Capture, then Save as knife.</string>
     <string name="help_sides_title">How to compare the two sides</string>
     <string name="help_sides">Measure the first side, tap Capture and This is side 1. Flip the knife and capture the second. The app shows the difference, the inclusive angle and how far to move the rod.\n\nIf the blade tapers all the way from the spine, the true inclusive angle is slightly smaller than shown, by the angle of that taper.</string>
+    <string name="knife_japanese">Japanese kitchen</string>
+    <string name="knife_fillet">Fillet, soft food</string>
+    <string name="knife_european">Chef’s knife (Western)</string>
+    <string name="knife_outdoor">Outdoor, hunting</string>
+    <string name="knife_edc">EDC / pocket</string>
+    <string name="knife_tactical">Tactical</string>
+    <string name="knife_craft">Cleaver, wood, leather</string>
+    <string name="knife_frozen">Frozen food</string>
 </resources>

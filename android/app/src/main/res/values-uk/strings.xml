@@ -21,13 +21,6 @@
     <string name="advice_reversed">Телефон стоїть на іншому ребрі. Постав його так само, як на площадці.</string>
     <string name="table_line">Площадка %1$s, обнулено о %2$s</string>
     <string name="tilt_line">Зараз %1$s до горизонту</string>
-    <string name="knife_japanese">Японський</string>
-    <string name="knife_fillet">Філейний</string>
-    <string name="knife_european">Європейський</string>
-    <string name="knife_outdoor">Туристичний</string>
-    <string name="knife_edc">Складаний / EDC</string>
-    <string name="knife_hunting">Мисливський</string>
-    <string name="knife_cleaver">Сікач</string>
     <string name="version">Версія %1$s</string>
     <string name="author">Володимир Гук</string>
     <string name="update_title">Є нова версія %1$s</string>
@@ -66,7 +59,7 @@
     <string name="own_full">Повний кут</string>
     <string name="own_delete">Видалити</string>
     <string name="own_save">Зберегти</string>
-    <string name="own_range">Повний кут від 16° до 80°</string>
+    <string name="own_range">Повний кут від 15° до 80°</string>
     <string name="zero_short">Обнулити</string>
     <string name="capture">Зафіксувати</string>
     <string name="advice_capturing">Тримай телефон на стрижні, фіксую кут.</string>
@@ -92,4 +85,12 @@
     <string name="help_marker">Зафарбуй маркером фаску, вузьку смужку вздовж леза. Проведи каменем кілька разів і подивися, де стерлася фарба. Лише вгорі, далі від кромки: підніми стрижень. Лише біля кромки: опусти. Стерлася по всій ширині – кут знайдено.\n\nПостав телефон на стрижень, натисни «Зафіксувати», потім «Зберегти як ніж».</string>
     <string name="help_sides_title">Як порівняти дві сторони</string>
     <string name="help_sides">Виміряй першу сторону, натисни «Зафіксувати» і «Це сторона 1». Переверни ніж і зафіксуй другу. Застосунок покаже різницю, повний кут і на скільки посунути стрижень.\n\nЯкщо лезо звужується клином від самого обуха, справжній повний кут трохи менший за показаний: на кут цього клина.</string>
+    <string name="knife_japanese">Японський кухонний</string>
+    <string name="knife_fillet">Філейний, для м’яких продуктів</string>
+    <string name="knife_european">Шеф-ніж (європейський)</string>
+    <string name="knife_outdoor">Туристичний, мисливський</string>
+    <string name="knife_edc">EDC / кишеньковий</string>
+    <string name="knife_tactical">Тактичний</string>
+    <string name="knife_craft">Сікач, для дерева, шкіри</string>
+    <string name="knife_frozen">Для замороженого</string>
 </resources>

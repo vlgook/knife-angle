@@ -30,15 +30,16 @@
 
 | Ніж | Повний кут | На сторону |
 |---|---|---|
-| Філейний | 20° | 10° |
-| Складаний / EDC | 25° | 12,5° |
-| Японський | 30° | 15° |
-| Туристичний | 35° | 17,5° |
-| Європейський | 40° | 20° |
-| Мисливський | 44° | 22° |
-| Сікач | 50° | 25° |
+| Філейний, для м'яких продуктів | 15° | 7,5° |
+| Японський кухонний | 20° | 10° |
+| Шеф-ніж (європейський) | 25° | 12,5° |
+| EDC / кишеньковий | 30° | 15° |
+| Туристичний, мисливський | 35° | 17,5° |
+| Тактичний | 40° | 20° |
+| Для замороженого | 45° | 22,5° |
+| Сікач, для дерева, шкіри | 50° | 25° |
 
-Якщо виробник вказав інший кут, бери його. До списку можна додати до п'яти своїх ножів, від 16° до 80°.
+Якщо виробник вказав інший кут, бери його. До списку можна додати до п'яти своїх ножів, від 15° до 80°.
 
 ![Список ножів](docs/knives.png)
 
@@ -76,6 +77,19 @@ Turns an Android phone into an angle gauge for guided-rod knife sharpeners that 
 1. Take the knife off. Stand the phone on its long edge without buttons on the table, along the slope, and tap **Set zero on the table**.
 2. Fix the knife, rest the stone on the edge and stand the same phone edge on the rod, screen facing the same way. Keep the rod square to the blade.
 3. Move the guide along the post until the phone beeps and vibrates: you are within ±0.5° of the target.
+
+| Knife | Inclusive angle | Per side |
+|---|---|---|
+| Fillet, soft food | 15° | 7.5° |
+| Japanese kitchen | 20° | 10° |
+| Chef's knife (Western) | 25° | 12.5° |
+| EDC / pocket | 30° | 15° |
+| Outdoor, hunting | 35° | 17.5° |
+| Tactical | 40° | 20° |
+| Frozen food | 45° | 22.5° |
+| Cleaver, wood, leather | 50° | 25° |
+
+Your own knives can have any inclusive angle from 15° to 80°.
 
 **Capture** stores the measured angle. Save it as one of up to five knives of your own, or compare both sides of the blade. The in-app help explains how to find the factory angle with a marker.
 
