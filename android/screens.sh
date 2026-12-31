@@ -40,7 +40,7 @@ vib steady
 tilt -32; shot 5-reversed
 tilt 32
 tap "Довідка" 4-hit; sleep 1; shot 6-help
-for i in 1 2 3 4 5; do adb shell input swipe 1200 850 1200 250 1500; sleep 1; shot 6-help-$i; done
+for i in 1 2 3 4 5 6 7; do adb shell input swipe 1200 850 1200 250 1500; sleep 1; shot 6-help-$i; done
 adb shell input keyevent BACK
 tap "Складаний" 4-hit; sleep 1; shot 6b-pocket
 adb shell cmd uimode night yes; sleep 3; shot 7-dark
