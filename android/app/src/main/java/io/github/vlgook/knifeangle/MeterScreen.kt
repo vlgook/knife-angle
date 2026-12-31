@@ -48,7 +48,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
@@ -64,11 +63,10 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-private const val AUTHOR_URL = "https://www.linkedin.com/in/vladimirguk/"
 private const val FAN = 45f
 
 @Composable
-private fun deg(v: Double): String {
+internal fun deg(v: Double): String {
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     return String.format(locale, "%.1f°", v)
 }
@@ -76,6 +74,10 @@ private fun deg(v: Double): String {
 @Composable
 fun MeterScreen(m: Meter) {
     var help by rememberSaveable { mutableStateOf(false) }
+    if (help) {
+        HelpScreen { help = false }
+        return
+    }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Row(
             Modifier
@@ -88,7 +90,6 @@ fun MeterScreen(m: Meter) {
             Controls(m, Modifier.weight(1.12f).fillMaxHeight()) { help = true }
         }
     }
-    if (help) HelpDialog { help = false }
 }
 
 @Composable
@@ -262,26 +263,6 @@ private fun TableLine(m: Meter) {
     } else if (tilt != null) stringResource(R.string.tilt_line, deg(abs(tilt)))
     else return
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-@Composable
-private fun HelpDialog(onClose: () -> Unit) {
-    val uri = LocalUriHandler.current
-    AlertDialog(
-        onDismissRequest = onClose,
-        confirmButton = { TextButton(onClose) { Text(stringResource(R.string.close)) } },
-        dismissButton = { TextButton({ uri.openUri(AUTHOR_URL) }) { Text(stringResource(R.string.author)) } },
-        title = { Text(stringResource(R.string.help_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(R.string.help_text))
-                Text(
-                    stringResource(R.string.version, BuildConfig.VERSION_NAME),
-                    Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        },
-    )
 }
 
 /** Під час запуску: нова версія є на GitHub. */
