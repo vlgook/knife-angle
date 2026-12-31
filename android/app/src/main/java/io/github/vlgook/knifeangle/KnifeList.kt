@@ -1,5 +1,6 @@
 package io.github.vlgook.knifeangle
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -93,7 +98,8 @@ fun KnifeList(m: Meter) {
                     }
                 }
                 // свої ножі вгорі: заради них список і відкривають
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                val scroll = rememberScrollState()
+                Column(Modifier.scrollbar(scroll, MaterialTheme.colorScheme.primary).verticalScroll(scroll)) {
                     for (x in m.ownKnives + STANDARD_KNIVES) KnifeRow(
                         x, x.id == k?.id,
                         onChoose = { m.choose(x); open = false },
@@ -104,6 +110,20 @@ fun KnifeList(m: Meter) {
         }
     }
     if (editing) KnifeEditor(m, edited) { editing = false }
+}
+
+/** Смуга прокрутки. Видно весь час, доки вміст не вміщується: інакше нижні рядки легко не помітити. */
+private fun Modifier.scrollbar(state: ScrollState, color: Color) = drawWithContent {
+    drawContent()
+    val hidden = state.maxValue
+    if (hidden == 0 || hidden == Int.MAX_VALUE) return@drawWithContent
+    val w = 4.dp.toPx()
+    val x = size.width - w - 6.dp.toPx()
+    val thumb = (size.height * size.height / (size.height + hidden)).coerceAtLeast(24.dp.toPx())
+    val y = (size.height - thumb) * state.value / hidden
+    val round = CornerRadius(w / 2)
+    drawRoundRect(color.copy(alpha = 0.2f), Offset(x, 0f), Size(w, size.height), round)
+    drawRoundRect(color, Offset(x, y), Size(w, thumb), round)
 }
 
 @Composable

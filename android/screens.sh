@@ -48,7 +48,7 @@ tap "Більше на пів" 6b-pocket; sleep 1; shot 6b-custom
 tap "Свій кут" 6b-custom; sleep 1; shot 6f-list; tap "Додати свій" 6f-list; sleep 1; shot 6g-new
 tap "Назва ножа" 6g-new; sleep 2; adb shell input text Santoku; sleep 1; shot 6h-typed
 tap "Зберегти" 6h-typed; sleep 1; shot 6i-saved
-tap "Santoku" 6i-saved; sleep 1; shot 6j-list; tap "Змінити" 6j-list; sleep 1; shot 6k-edit
+tap "Santoku" 6i-saved; sleep 1; shot 6j-list; adb shell input swipe 1200 850 1200 250 800; sleep 1; shot 6j-list-end; adb shell input swipe 1200 300 1200 900 800; sleep 1; tap "Змінити" 6j-list; sleep 1; shot 6k-edit
 tap "Видалити" 6k-edit; sleep 1; shot 6l-deleted
 # фіксація: сторона 1 = 20°, сторона 2 = 18,5°, зберегти як ніж
 tap "Зафіксувати" 6l-deleted; sleep 3; shot 6m-captured
