@@ -146,9 +146,9 @@ class Meter(context: Context) : SensorEventListener {
     }
 
     /** Додати свій ніж або змінити наявний з номером [id]; він одразу стає вибраним. */
-    fun saveOwn(id: String?, name: String, full: Double) {
+    fun saveOwn(id: String?, name: String, angle: Double) {
         if (id == null && ownKnives.size >= OWN_KNIVES_MAX) return
-        val k = Knife(id ?: "own${System.currentTimeMillis()}", full, name = name)
+        val k = Knife(id ?: "own${System.currentTimeMillis()}", angle, name = name)
         ownKnives = if (id == null) ownKnives + k else ownKnives.map { if (it.id == id) k else it }
         saveOwnKnives(prefs, ownKnives)
         choose(k)

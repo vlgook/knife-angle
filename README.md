@@ -26,20 +26,20 @@
 
 ## Ножі
 
-У списку стоїть повний кут леза. Застосунок міряє одну сторону, тобто половину.
+У списку, на шкалі й у цілі стоїть кут на одну сторону. Повний кут леза застосунок показує поруч дрібнішим.
 
-| Ніж | Повний кут | На сторону |
+| Ніж | На сторону | Повний кут |
 |---|---|---|
-| Філейний, для м'яких продуктів | 15° | 7,5° |
-| Японський кухонний | 20° | 10° |
-| Шеф-ніж (європейський) | 25° | 12,5° |
-| EDC / кишеньковий | 30° | 15° |
-| Туристичний, мисливський | 35° | 17,5° |
-| Тактичний | 40° | 20° |
-| Для замороженого | 45° | 22,5° |
-| Сікач, для дерева, шкіри | 50° | 25° |
+| Філейний, для м'яких продуктів | 7,5° | 15° |
+| Японський кухонний | 10° | 20° |
+| Шеф-ніж (європейський) | 12,5° | 25° |
+| EDC / кишеньковий | 15° | 30° |
+| Туристичний, мисливський | 17,5° | 35° |
+| Тактичний | 20° | 40° |
+| Для замороженого | 22,5° | 45° |
+| Сікач, для дерева, шкіри | 25° | 50° |
 
-Якщо виробник вказав інший кут, бери його. До списку можна додати до п'яти своїх ножів, від 15° до 80°.
+Якщо виробник вказав інший кут, бери його. До списку можна додати до п'яти своїх ножів, від 7,5° до 40° на сторону.
 
 ![Список ножів](docs/knives.png)
 
@@ -78,18 +78,18 @@ Turns an Android phone into an angle gauge for guided-rod knife sharpeners that 
 2. Fix the knife, rest the stone on the edge and stand the same phone edge on the rod, screen facing the same way. Keep the rod square to the blade.
 3. Move the guide along the post until the phone beeps and vibrates: you are within ±0.5° of the target.
 
-| Knife | Inclusive angle | Per side |
+| Knife | Per side | Inclusive angle |
 |---|---|---|
-| Fillet, soft food | 15° | 7.5° |
-| Japanese kitchen | 20° | 10° |
-| Chef's knife (Western) | 25° | 12.5° |
-| EDC / pocket | 30° | 15° |
-| Outdoor, hunting | 35° | 17.5° |
-| Tactical | 40° | 20° |
-| Frozen food | 45° | 22.5° |
-| Cleaver, wood, leather | 50° | 25° |
+| Fillet, soft food | 7.5° | 15° |
+| Japanese kitchen | 10° | 20° |
+| Chef's knife (Western) | 12.5° | 25° |
+| EDC / pocket | 15° | 30° |
+| Outdoor, hunting | 17.5° | 35° |
+| Tactical | 20° | 40° |
+| Frozen food | 22.5° | 45° |
+| Cleaver, wood, leather | 25° | 50° |
 
-Your own knives can have any inclusive angle from 15° to 80°.
+The list, the scale and the target show the angle per side. Your own knives can have any angle from 7.5° to 40° per side.
 
 **Capture** stores the measured angle. Save it as one of up to five knives of your own, or compare both sides of the blade. The in-app help explains how to find the factory angle with a marker.
 

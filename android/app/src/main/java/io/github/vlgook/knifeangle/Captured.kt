@@ -33,7 +33,7 @@ fun CapturedDialog(m: Meter, v: Double) {
     var saving by remember { mutableStateOf(false) }
     val first = m.side1
     if (saving) {
-        KnifeEditor(m, null, m.full(v)) { saving = false; m.closeCaptured() }
+        KnifeEditor(m, null, m.full(v) / 2) { saving = false; m.closeCaptured() }
         return
     }
     Dialog({ m.closeCaptured() }, DialogProperties(usePlatformDefaultWidth = false)) {
@@ -46,11 +46,11 @@ fun CapturedDialog(m: Meter, v: Double) {
                     Text(stringResource(R.string.cap_title, deg(v)), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.cap_text, deg(v * 2)), style = MaterialTheme.typography.bodyMedium)
                 } else {
-                    Text(stringResource(R.string.cmp_title, deg(first + v)), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.cmp_title, deg(abs(first - v))), style = MaterialTheme.typography.titleLarge)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                         Value(R.string.cmp_side1, first)
                         Value(R.string.cmp_side2, v)
-                        Value(R.string.cmp_diff, abs(first - v))
+                        Value(R.string.cmp_full, first + v)
                     }
                     Text(
                         if (abs(first - v) <= TOLERANCE) stringResource(R.string.cmp_same)
