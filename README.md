@@ -82,4 +82,5 @@ The angle per side is the difference between the rod and table tilt, so a consta
 
 ---
 
-Автор / Author: [Володимир Гук](https://www.linkedin.com/in/vladimirguk/)
+Автор / Author: [Володимир Гук](https://www.linkedin.com/in/vladimirguk/)  
+Ліцензія / License: [MIT](LICENSE)
