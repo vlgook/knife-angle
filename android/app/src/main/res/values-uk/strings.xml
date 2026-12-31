@@ -8,6 +8,8 @@
     <string name="less">Менше на пів градуса</string>
     <string name="more">Більше на пів градуса</string>
     <string name="sound">Звук</string>
+    <string name="state_on">Увімкнено</string>
+    <string name="state_off">Вимкнено</string>
     <string name="vibration">Вібрація</string>
     <string name="zero">Обнулити на площадці</string>
     <string name="hold_still">Тримай нерухомо…</string>

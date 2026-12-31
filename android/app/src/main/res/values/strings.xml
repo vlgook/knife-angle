@@ -8,6 +8,8 @@
     <string name="less">Half a degree less</string>
     <string name="more">Half a degree more</string>
     <string name="sound">Sound</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
     <string name="vibration">Vibration</string>
     <string name="zero">Set zero on the table</string>
     <string name="hold_still">Hold still…</string>
