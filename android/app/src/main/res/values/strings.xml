@@ -56,7 +56,14 @@
     <string name="help_square_title">3. Measure opposite the post</string>
     <string name="help_square">View from above. The rod must meet the blade at a right angle. Swing it aside and the phone shows less, although nobody has touched the guide.</string>
     <string name="help_edge_title">Per side and inclusive angle</string>
-    <string name="help_edge">The phone measures one side of the blade, 20° in the picture. The inclusive angle is twice that, 40°, when both sides are sharpened equally. The knife list shows the inclusive angle, the target and the scale are per side.</string>
+    <string name="help_edge">The phone measures one side of the blade, 20° in the picture. The inclusive angle is twice that, 40°, when both sides are sharpened equally. The knife list shows the inclusive angle, the target and the scale are per side. You can add up to five knives of your own.</string>
     <string name="knife_list">Knife and inclusive angle</string>
     <string name="knife_custom">Custom angle</string>
+    <string name="own_add">Add your own</string>
+    <string name="own_edit">Edit: %1$s</string>
+    <string name="own_name">Knife name</string>
+    <string name="own_full">Inclusive angle</string>
+    <string name="own_delete">Delete</string>
+    <string name="own_save">Save</string>
+    <string name="own_range">Inclusive angle from 16° to 80°</string>
 </resources>

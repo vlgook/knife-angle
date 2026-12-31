@@ -18,18 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlin.math.roundToInt
 
-/** Готові кути: [full] – повний кут леза, міряємо половину, [angle] на сторону. */
-enum class Knife(val title: Int, val full: Int) {
-    FILLET(R.string.knife_fillet, 20),
-    JAPANESE(R.string.knife_japanese, 30),
-    POCKET(R.string.knife_pocket, 35),
-    EUROPEAN(R.string.knife_european, 40),
-    HUNTING(R.string.knife_hunting, 44),
-    CLEAVER(R.string.knife_cleaver, 50);
-
-    val angle: Double get() = full / 2.0
-}
-
 /** Датчик, обнулення, ціль і сигнал. Поля читає екран. */
 class Meter(context: Context) : SensorEventListener {
     private val prefs = context.getSharedPreferences("knife", Context.MODE_PRIVATE)
@@ -58,7 +46,9 @@ class Meter(context: Context) : SensorEventListener {
 
     var target by mutableDoubleStateOf(prefs.getFloat("target", 20f).toDouble())
         private set
-    var knife by mutableStateOf(Knife.entries.find { it.name == prefs.getString("knife", Knife.EUROPEAN.name) })
+    var ownKnives by mutableStateOf(loadOwnKnives(prefs))
+        private set
+    var knife by mutableStateOf((ownKnives + STANDARD_KNIVES).find { it.id == prefs.getString("knife", "EUROPEAN") })
         private set
     var sound by mutableStateOf(prefs.getBoolean("sound", true))
         private set
@@ -122,9 +112,25 @@ class Meter(context: Context) : SensorEventListener {
         saveTarget()
     }
 
+    /** Додати свій ніж або змінити наявний з номером [id]; він одразу стає вибраним. */
+    fun saveOwn(id: String?, name: String, full: Double) {
+        if (id == null && ownKnives.size >= OWN_KNIVES_MAX) return
+        val k = Knife(id ?: "own${System.currentTimeMillis()}", full, name = name)
+        ownKnives = if (id == null) ownKnives + k else ownKnives.map { if (it.id == id) k else it }
+        saveOwnKnives(prefs, ownKnives)
+        choose(k)
+    }
+
+    /** Ціль лишається, але вже як «Свій кут». */
+    fun deleteOwn(id: String) {
+        ownKnives = ownKnives.filter { it.id != id }
+        saveOwnKnives(prefs, ownKnives)
+        if (knife?.id == id) { knife = null; saveTarget() }
+    }
+
     private fun saveTarget() {
         signal.rearm()
-        prefs.edit().putFloat("target", target.toFloat()).putString("knife", knife?.name ?: "").apply()
+        prefs.edit().putFloat("target", target.toFloat()).putString("knife", knife?.id ?: "").apply()
     }
 
     // увімкнення одразу дає зразок сигналу

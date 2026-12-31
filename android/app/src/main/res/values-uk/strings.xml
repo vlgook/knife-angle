@@ -56,7 +56,14 @@
     <string name="help_square_title">3. Міряй навпроти стійки</string>
     <string name="help_square">Вигляд згори. Стрижень має йти до леза під прямим кутом. Якщо відвести його вбік, телефон покаже менше, хоча напрямну ніхто не чіпав.</string>
     <string name="help_edge_title">Кут на сторону і повний кут</string>
-    <string name="help_edge">Телефон міряє одну сторону леза, на малюнку це 20°. Повний кут удвічі більший, 40°, якщо обидві сторони заточено однаково. У списку ножів стоїть повний кут, ціль і шкала – на одну сторону.</string>
+    <string name="help_edge">Телефон міряє одну сторону леза, на малюнку це 20°. Повний кут удвічі більший, 40°, якщо обидві сторони заточено однаково. У списку ножів стоїть повний кут, ціль і шкала – на одну сторону. До списку можна додати до п’яти своїх ножів.</string>
     <string name="knife_list">Ніж і повний кут леза</string>
     <string name="knife_custom">Свій кут</string>
+    <string name="own_add">Додати свій</string>
+    <string name="own_edit">Змінити: %1$s</string>
+    <string name="own_name">Назва ножа</string>
+    <string name="own_full">Повний кут</string>
+    <string name="own_delete">Видалити</string>
+    <string name="own_save">Зберегти</string>
+    <string name="own_range">Повний кут від 16° до 80°</string>
 </resources>

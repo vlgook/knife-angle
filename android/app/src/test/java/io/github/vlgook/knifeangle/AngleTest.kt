@@ -118,4 +118,12 @@ class AngleTest {
         assertEquals(TARGET_MAX, stepTarget(40.0, 0.5), 0.0)
         assertEquals(TARGET_MIN, stepTarget(8.0, -0.5), 0.0)
     }
+
+    @Test fun fullAngleInput() {
+        assertEquals(35.0, parseFull("35")!!, 0.0)
+        assertEquals(35.5, parseFull(" 35,5° ")!!, 0.0)
+        assertEquals(16.0, parseFull("16")!!, 0.0)
+        assertEquals(80.0, parseFull("80.0")!!, 0.0)
+        for (bad in listOf("", "15", "81", "-30", "abc", "NaN", "Infinity", "3 5")) assertEquals(bad, null, parseFull(bad))
+    }
 }

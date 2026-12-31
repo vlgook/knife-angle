@@ -44,6 +44,12 @@ for i in 1 2 3 4 5 6 7; do adb shell input swipe 1200 850 1200 250 1500; sleep 1
 adb shell input keyevent BACK
 tap "Європейський" 4-hit; sleep 1; shot 6a-list; tap "Складаний" 6a-list; sleep 1; shot 6b-pocket
 tap "Більше на пів" 6b-pocket; sleep 1; shot 6b-custom
+# свої ножі: додати, побачити в списку, змінити, видалити
+tap "Свій кут" 6b-custom; sleep 1; shot 6f-list; tap "Додати свій" 6f-list; sleep 1; shot 6g-new
+tap "Назва ножа" 6g-new; sleep 2; adb shell input text Santoku; sleep 1; shot 6h-typed
+tap "Зберегти" 6h-typed; sleep 1; shot 6i-saved
+tap "Santoku" 6i-saved; sleep 1; shot 6j-list; tap "Змінити" 6j-list; sleep 1; shot 6k-edit
+tap "Видалити" 6k-edit; sleep 1; shot 6l-deleted
 adb shell wm size 1159x2576; adb shell wm density 474; sleep 3; shot 6c-his-screen
 # вузький екран 640×360 dp, потім ще й збільшений шрифт
 adb shell wm size 1080x1920; adb shell wm density 480; sleep 3; shot 6d-small

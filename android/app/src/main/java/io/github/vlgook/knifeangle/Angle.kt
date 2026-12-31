@@ -114,3 +114,10 @@ const val TARGET_MAX = 40.0
 
 fun stepTarget(v: Double, step: Double): Double =
     ((v + step) * 2).roundToInt().div(2.0).coerceIn(TARGET_MIN, TARGET_MAX)
+
+/** Повний кут, який увів користувач: «35», «35,5», «35.5°». Поза межами цілі – null. */
+fun parseFull(text: String): Double? {
+    val v = text.trim().removeSuffix("°").trim().replace(',', '.').toDoubleOrNull() ?: return null
+    val r = (v * 10).let { if (it.isFinite()) kotlin.math.round(it) / 10 else return null }
+    return if (r in TARGET_MIN * 2..TARGET_MAX * 2) r else null
+}

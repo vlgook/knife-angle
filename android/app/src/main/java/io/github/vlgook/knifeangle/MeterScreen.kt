@@ -3,16 +3,7 @@ package io.github.vlgook.knifeangle
 import android.text.format.DateFormat
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -224,48 +215,6 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
         if (m.table == null || m.zeroing) Button({ m.zero() }, Modifier.fillMaxWidth().height(52.dp), enabled = m.hasSensor) {
             ZeroLabel(m)
         } else FilledTonalButton({ m.zero() }, Modifier.fillMaxWidth().height(52.dp)) { ZeroLabel(m) }
-    }
-}
-
-/**
- * Вибір ножа. Список відкривається вікном посеред екрана: випадному меню в горизонтальному
- * положенні бракує висоти, видно лише два рядки. Після «−» і «+» тут стоїть «Свій кут».
- */
-@Composable
-private fun KnifeList(m: Meter) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    val k = m.knife
-    OutlinedButton(
-        { open = true }, Modifier.fillMaxWidth().height(48.dp),
-        shape = MaterialTheme.shapes.large, contentPadding = PaddingValues(start = 16.dp, end = 12.dp),
-    ) {
-        Text(
-            if (k != null) "${stringResource(k.title)} ${k.full}°" else stringResource(R.string.knife_custom),
-            Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1,
-        )
-        Icon(painterResource(R.drawable.ic_drop_down), stringResource(R.string.knife_list))
-    }
-    if (open) Dialog({ open = false }) {
-        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Column(Modifier.width(320.dp).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
-                Text(
-                    stringResource(R.string.knife_list), Modifier.padding(horizontal = 24.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                for (x in Knife.entries) Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(if (x == k) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-                        .selectable(x == k, role = Role.RadioButton) { m.choose(x); open = false }
-                        .heightIn(min = 44.dp)
-                        .padding(horizontal = 24.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(stringResource(x.title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    Text("${x.full}°", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                }
-            }
-        }
     }
 }
 
