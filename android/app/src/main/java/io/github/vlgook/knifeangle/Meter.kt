@@ -55,6 +55,19 @@ class Meter(context: Context) : SensorEventListener {
     var vibration by mutableStateOf(prefs.getBoolean("vibration", true))
         private set
 
+    /** Йде фіксація кута, і вже зафіксований кут, про який питаємо, що з ним робити. */
+    var capturing by mutableStateOf(false)
+        private set
+    var captured by mutableStateOf<Double?>(null)
+        private set
+
+    /** Кут першої сторони леза, доки міряємо другу. */
+    var side1 by mutableStateOf<Double?>(null)
+        private set
+
+    /** Повний кут: сума двох сторін, а доки виміряно одну – подвоєний. */
+    fun full(angle: Double) = angle + (side1 ?: angle)
+
     val angle: Double?
         get() {
             val z = table ?: return null
@@ -75,6 +88,7 @@ class Meter(context: Context) : SensorEventListener {
         if (prefs.contains("table") && System.currentTimeMillis() - at in 0..12 * 3600_000L) {
             table = prefs.getFloat("table", 0f).toDouble()
             tableAt = at
+            if (prefs.contains("side1")) side1 = prefs.getFloat("side1", 0f).toDouble()
         }
     }
 
@@ -88,16 +102,35 @@ class Meter(context: Context) : SensorEventListener {
     fun stop() {
         sensors.unregisterListener(this)
         zeroing = false
+        capturing = false
         tone?.release()
         tone = null
     }
 
     /** Натискання кнопки хитає телефон, тому відлік береться після паузи, коли він завмер. */
     fun zero() {
-        if (zeroing) { zeroing = false; return }
         zeroing = true
+        settle()
+    }
+
+    /** Зафіксувати кут на стрижні. Телефон тримають рукою, тому чекаємо лише, доки кут перестане повзти. */
+    fun capture() {
+        capturing = true
+        settle()
+    }
+
+    fun cancel() { zeroing = false; capturing = false }
+
+    private fun settle() {
         level.clear()
         level.mute(SystemClock.elapsedRealtime() + 400)
+    }
+
+    fun closeCaptured() { captured = null }
+
+    fun rememberSide(v: Double?) {
+        side1 = v
+        prefs.edit().apply { if (v != null) putFloat("side1", v.toFloat()) else remove("side1") }.apply()
     }
 
     fun changeTarget(step: Double) {
@@ -158,6 +191,16 @@ class Meter(context: Context) : SensorEventListener {
         tilt = (v * 20).roundToInt() / 20.0
         val z = table ?: return
         reversed = otherEdge(level.edge, tableEdge)
+        if (capturing) {
+            if (level.settled) {
+                capturing = false
+                if (!reversed) {
+                    captured = (edgeAngle(v, z) * 10).roundToInt() / 10.0
+                    beep(now)
+                }
+            }
+            return
+        }
         if (!reversed && signal.update(now, edgeAngle(v, z), target)) beep(now)
     }
 

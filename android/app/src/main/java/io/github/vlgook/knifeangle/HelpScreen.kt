@@ -63,7 +63,9 @@ fun HelpScreen(onClose: () -> Unit) {
                 HelpCard(R.string.help_zero_title, R.string.help_zero) { zeroStep(art) }
                 HelpCard(R.string.help_rod_title, R.string.help_rod) { rodStep(art) }
                 HelpCard(R.string.help_square_title, R.string.help_square) { fromAbove(art) }
-                HelpCard(R.string.help_edge_title, R.string.help_edge) { blade(art) }
+                HelpCard(R.string.help_edge_title, R.string.help_edge) { blade(art, "20°", 20f, "40°") }
+                HelpCard(R.string.help_marker_title, R.string.help_marker) { marker(art) }
+                HelpCard(R.string.help_sides_title, R.string.help_sides) { blade(art, "18°", 18f, "39°", "21°", 21f) }
                 Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.version, BuildConfig.VERSION_NAME),
@@ -102,7 +104,7 @@ private val EDGE = Offset(224f, 140.7f)
 private class Art(
     val m: TextMeasurer, val ink: Color, val metal: Color, val knife: Color, val stone: Color,
     val phone: Color, val accent: Color, val bad: Color,
-    val zero: String, val twenty: String, val forty: String,
+    val zero: String, val twenty: String, val higher: String, val lower: String,
     val rod: String, val guide: String, val stoneName: String, val table: String, val knifeName: String, val post: String,
 )
 
@@ -111,7 +113,7 @@ private fun rememberArt(): Art {
     val c = MaterialTheme.colorScheme
     return Art(
         rememberTextMeasurer(), c.onSurface, c.outline, c.onSurfaceVariant, c.tertiary, c.primaryContainer, c.primary, c.error,
-        deg(0.0), "20°", "40°",
+        deg(0.0), "20°", stringResource(R.string.pic_higher), stringResource(R.string.pic_lower),
         stringResource(R.string.part_rod), stringResource(R.string.part_guide), stringResource(R.string.part_stone),
         stringResource(R.string.part_table), stringResource(R.string.part_knife), stringResource(R.string.part_post),
     )
@@ -195,14 +197,35 @@ private fun DrawScope.fromAbove(a: Art) {
     label(a, a.knifeName, Offset(62f, 128f))
 }
 
-/** Переріз леза: 20° на сторону, 40° разом. */
-private fun DrawScope.blade(a: Art) {
+/** Переріз леза: кут на сторону [right] і повний; якщо сторони різні, ще й [left]. */
+private fun DrawScope.blade(a: Art, rightText: String, right: Float, fullText: String, leftText: String? = null, left: Float = right) {
     val tip = Offset(150f, 198f)
-    val dx = 62f; val top = 28f
-    drawPath(Path().apply { moveTo(tip.x, tip.y); lineTo(tip.x - dx, top); lineTo(tip.x + dx, top); close() }, a.knife.copy(alpha = 0.35f))
+    val h = 170f
+    fun dx(deg: Float) = h * kotlin.math.tan(Math.toRadians(deg.toDouble())).toFloat()
+    val body = Path().apply { moveTo(tip.x, tip.y); lineTo(tip.x - dx(left), tip.y - h); lineTo(tip.x + dx(right), tip.y - h); close() }
+    drawPath(body, a.knife.copy(alpha = 0.35f))
     drawLine(a.ink, tip, Offset(tip.x, 12f), 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(7f, 6f)))
-    drawArc(a.accent, -90f, 20f, false, tip - Offset(95f, 95f), Size(190f, 190f), style = Stroke(4f))
-    drawArc(a.stone, -110f, 40f, false, tip - Offset(150f, 150f), Size(300f, 300f), style = Stroke(4f))
-    label(a, a.twenty, Offset(167f, 88f), a.accent, 15f, true)
-    label(a, a.forty, Offset(228f, 58f), a.stone, 18f, true)
+    drawArc(a.accent, -90f, right, false, tip - Offset(95f, 95f), Size(190f, 190f), style = Stroke(4f))
+    label(a, rightText, Offset(167f, 88f), a.accent, 15f, true)
+    if (leftText != null) {
+        drawArc(a.accent, -90f - left, left, false, tip - Offset(85f, 85f), Size(170f, 170f), style = Stroke(4f))
+        label(a, leftText, Offset(132f, 98f), a.accent, 15f, true)
+    }
+    drawArc(a.stone, -90f - left, left + right, false, tip - Offset(150f, 150f), Size(300f, 300f), style = Stroke(4f))
+    label(a, fullText, Offset(228f, 58f), a.stone, 18f, true)
+}
+
+/** Фаска, зафарбована маркером: стерто лише вгорі, по всій ширині, лише біля кромки. */
+private fun DrawScope.marker(a: Art) {
+    for (i in 0..2) {
+        val x = 8f + i * 98f
+        drawRect(a.knife.copy(alpha = 0.35f), Offset(x, 14f), Size(88f, 76f))
+        drawRect(a.bad, Offset(x, 90f), Size(88f, 60f))
+        val (y, h) = when (i) { 0 -> 90f to 24f; 1 -> 90f to 60f; else -> 126f to 24f }
+        drawRect(a.metal, Offset(x, y), Size(88f, h))
+        drawLine(a.ink, Offset(x, 150f), Offset(x + 88f, 150f), 3f)
+        val c = x + 44f
+        if (i == 1) drawPath(Path().apply { moveTo(c - 11f, 178f); lineTo(c - 3f, 187f); lineTo(c + 12f, 167f) }, a.accent, style = Stroke(5f, cap = StrokeCap.Round))
+        else label(a, if (i == 0) a.higher else a.lower, Offset(c, 176f), a.ink, 13f)
+    }
 }

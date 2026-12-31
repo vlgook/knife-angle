@@ -3,6 +3,8 @@ package io.github.vlgook.knifeangle
 import android.text.format.DateFormat
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,6 +74,7 @@ internal fun deg(v: Double): String {
 @Composable
 fun MeterScreen(m: Meter) {
     var help by rememberSaveable { mutableStateOf(false) }
+    m.captured?.let { CapturedDialog(m, it) }
     if (help) {
         HelpScreen { help = false }
         return
@@ -110,7 +113,7 @@ private fun GaugeCard(m: Meter, modifier: Modifier) {
                 if (angle != null) {
                     Text(stringResource(R.string.per_side), style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        stringResource(R.string.full_angle, deg(angle * 2)),
+                        stringResource(R.string.full_angle, deg(m.full(angle))),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
@@ -212,22 +215,24 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
             KnifeList(m)
         }
 
-        if (m.table == null || m.zeroing) Button({ m.zero() }, Modifier.fillMaxWidth().height(52.dp), enabled = m.hasSensor) {
-            ZeroLabel(m)
-        } else FilledTonalButton({ m.zero() }, Modifier.fillMaxWidth().height(52.dp)) { ZeroLabel(m) }
+        val wide = Modifier.fillMaxWidth().height(52.dp)
+        if (m.zeroing || m.capturing) Button({ m.cancel() }, wide) {
+            CircularProgressIndicator(
+                Modifier.padding(end = 12.dp).size(20.dp), color = LocalContentColor.current, strokeWidth = 2.dp,
+            )
+            ButtonText(R.string.hold_still)
+        } else if (m.table == null) Button({ m.zero() }, wide, enabled = m.hasSensor) { ButtonText(R.string.zero) }
+        else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val half = Modifier.weight(1f).height(52.dp)
+            val pad = PaddingValues(horizontal = 10.dp)
+            FilledTonalButton({ m.zero() }, half, contentPadding = pad) { ButtonText(R.string.zero_short) }
+            Button({ m.capture() }, half, enabled = (m.angle ?: 0.0) >= 5 && !m.reversed, contentPadding = pad) { ButtonText(R.string.capture) }
+        }
     }
 }
 
 @Composable
-private fun ZeroLabel(m: Meter) {
-    if (m.zeroing) CircularProgressIndicator(
-        Modifier.padding(end = 12.dp).size(20.dp), color = LocalContentColor.current, strokeWidth = 2.dp,
-    )
-    Text(
-        stringResource(if (m.zeroing) R.string.hold_still else R.string.zero),
-        style = MaterialTheme.typography.titleMedium,
-    )
-}
+private fun ButtonText(text: Int) = Text(stringResource(text), style = MaterialTheme.typography.titleMedium, maxLines = 1)
 
 @Composable
 private fun advice(m: Meter): String {
@@ -237,6 +242,7 @@ private fun advice(m: Meter): String {
     return when {
         !m.hasSensor -> stringResource(R.string.no_sensor)
         m.zeroing -> stringResource(R.string.advice_zeroing)
+        m.capturing -> stringResource(R.string.advice_capturing)
         a == null || tilt == null || table == null -> stringResource(R.string.advice_zero)
         m.reversed -> stringResource(R.string.advice_reversed)
         a < 2.0 -> stringResource(R.string.advice_move)
@@ -250,6 +256,17 @@ private fun advice(m: Meter): String {
 private fun TableLine(m: Meter) {
     val table = m.table
     val tilt = m.tilt
+    val side = m.side1
+    if (side != null) {
+        Row(Modifier.clickable { m.rememberSide(null) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.side_line, deg(side)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
+            Icon(
+                painterResource(R.drawable.ic_close), stringResource(R.string.side_forget),
+                Modifier.padding(start = 6.dp).size(18.dp), tint = MaterialTheme.colorScheme.tertiary,
+            )
+        }
+        return
+    }
     val text = if (table != null) {
         val time = DateFormat.getTimeFormat(LocalContext.current).format(Date(m.tableAt))
         stringResource(R.string.table_line, deg(abs(table)), time)

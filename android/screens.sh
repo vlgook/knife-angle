@@ -40,7 +40,7 @@ vib steady
 adb emu sensor set acceleration -9.52:-2.37:0; sleep 2; shot 5-reversed
 tilt 14
 tap "Довідка" 4-hit; sleep 1; shot 6-help
-for i in 1 2 3 4 5 6 7; do adb shell input swipe 1200 850 1200 250 1500; sleep 1; shot 6-help-$i; done
+for i in 1 2 3 4 5 6 7 8 9 10; do adb shell input swipe 1200 850 1200 250 1500; sleep 1; shot 6-help-$i; done
 adb shell input keyevent BACK
 tap "Європейський" 4-hit; sleep 1; shot 6a-list; tap "Складаний" 6a-list; sleep 1; shot 6b-pocket
 tap "Більше на пів" 6b-pocket; sleep 1; shot 6b-custom
@@ -50,6 +50,12 @@ tap "Назва ножа" 6g-new; sleep 2; adb shell input text Santoku; sleep 1
 tap "Зберегти" 6h-typed; sleep 1; shot 6i-saved
 tap "Santoku" 6i-saved; sleep 1; shot 6j-list; tap "Змінити" 6j-list; sleep 1; shot 6k-edit
 tap "Видалити" 6k-edit; sleep 1; shot 6l-deleted
+# фіксація: сторона 1 = 20°, сторона 2 = 18,5°, зберегти як ніж
+tap "Зафіксувати" 6l-deleted; sleep 3; shot 6m-captured
+tap "Це сторона 1" 6m-captured; sleep 1; shot 6n-side1
+tilt 12.5; tap "Зафіксувати" 6n-side1; sleep 3; shot 6o-compare
+tap "Зберегти як ніж" 6o-compare; sleep 1; shot 6p-save; adb shell input keyevent BACK; sleep 1; shot 6q-after
+tap "Забути сторону" 6q-after; tilt 14
 adb shell wm size 1159x2576; adb shell wm density 474; sleep 3; shot 6c-his-screen
 # вузький екран 640×360 dp, потім ще й збільшений шрифт
 adb shell wm size 1080x1920; adb shell wm density 480; sleep 3; shot 6d-small

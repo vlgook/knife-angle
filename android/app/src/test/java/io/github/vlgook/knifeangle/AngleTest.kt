@@ -111,6 +111,8 @@ class AngleTest {
         }
         assertFalse(l.stable)
         assertEquals(1, n)
+        assertTrue(l.settled)
+        assertEquals(20.0, edgeAngle(l.value!!, 12.0), 0.5)
     }
 
     @Test fun targetStep() {

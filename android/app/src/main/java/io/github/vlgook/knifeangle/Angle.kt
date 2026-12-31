@@ -55,10 +55,14 @@ class Level(private val windowMs: Long = 800) {
     var edge = 0
         private set
 
+    /** Середнє вже не повзе. Тремтіння руки не заважає, на відміну від [stable]. */
+    var settled = false
+        private set
+
     /** Не зважати на датчик до [untilMs]: власна вібрація телефона псує вимір. */
     fun mute(untilMs: Long) { mutedUntil = untilMs }
 
-    fun clear() { q.clear(); stable = false }
+    fun clear() { q.clear(); stable = false; settled = false }
 
     fun add(tMs: Long, x: Double, y: Double, z: Double) {
         if (tMs < mutedUntil) return
@@ -77,10 +81,12 @@ class Level(private val windowMs: Long = 800) {
 
     private fun isStable(): Boolean {
         val n = q.size
+        settled = false
         if (n < 10 || q.last().t - q.first().t < windowMs * 8 / 10) return false
         val m = q.sumOf { it.e } / n
         val sd = sqrt(q.sumOf { (it.e - m) * (it.e - m) } / n)
         val drift = abs(mean(q.subList(0, n / 2)) - mean(q.subList(n / 2, n)))
+        settled = drift < 0.5
         val g = q.sumOf { sqrt(it.x * it.x + it.y * it.y + it.z * it.z) } / n
         return sd < 0.6 && drift < 0.25 && abs(g - G) < 1.0
     }

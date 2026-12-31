@@ -122,9 +122,9 @@ private fun KnifeRow(k: Knife, selected: Boolean, onChoose: () -> Unit, onEdit: 
 
 /** Назва й кут в один рядок: у горизонтальному положенні клавіатура лишає мало місця. */
 @Composable
-private fun KnifeEditor(m: Meter, k: Knife?, onClose: () -> Unit) {
+internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target * 2, onClose: () -> Unit) {
     var name by remember { mutableStateOf(k?.name ?: "") }
-    val start = full(k?.full ?: (m.target * 2)).removeSuffix("°")
+    val start = full(k?.full ?: prefill).removeSuffix("°")
     var angle by remember { mutableStateOf(start) }
     val parsed = parseFull(angle)
     val ok = parsed != null && name.isNotBlank()

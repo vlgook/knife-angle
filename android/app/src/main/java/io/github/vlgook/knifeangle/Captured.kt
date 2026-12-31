@@ -1,0 +1,80 @@
+package io.github.vlgook.knifeangle
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import kotlin.math.abs
+
+/** Кут зафіксовано: запам'ятати як першу сторону, порівняти з нею або зберегти як свій ніж. */
+@Composable
+fun CapturedDialog(m: Meter, v: Double) {
+    var saving by remember { mutableStateOf(false) }
+    val first = m.side1
+    if (saving) {
+        KnifeEditor(m, null, m.full(v)) { saving = false; m.closeCaptured() }
+        return
+    }
+    Dialog({ m.closeCaptured() }, DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            Modifier.padding(16.dp).widthIn(max = 520.dp),
+            shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (first == null) {
+                    Text(stringResource(R.string.cap_title, deg(v)), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.cap_text, deg(v * 2)), style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text(stringResource(R.string.cmp_title, deg(first + v)), style = MaterialTheme.typography.titleLarge)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        Value(R.string.cmp_side1, first)
+                        Value(R.string.cmp_side2, v)
+                        Value(R.string.cmp_diff, abs(first - v))
+                    }
+                    Text(
+                        if (abs(first - v) <= TOLERANCE) stringResource(R.string.cmp_same)
+                        else stringResource(if (v < first) R.string.cmp_up else R.string.cmp_down, deg(abs(first - v))),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                val room = m.ownKnives.size < OWN_KNIVES_MAX
+                if (!room) Text(stringResource(R.string.own_limit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalButton({ saving = true }, Modifier.weight(1f), enabled = room) { Text(stringResource(R.string.cap_save), maxLines = 1) }
+                    if (first == null) Button({ m.rememberSide(v); m.closeCaptured() }, Modifier.weight(1f)) { Text(stringResource(R.string.cap_side), maxLines = 1) }
+                    else Button({ m.rememberSide(null); m.closeCaptured() }, Modifier.weight(1f)) { Text(stringResource(R.string.cmp_done), maxLines = 1) }
+                }
+                TextButton({ m.closeCaptured() }, Modifier.fillMaxWidth()) {
+                    Text(stringResource(if (first == null) R.string.cancel else R.string.cmp_again))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Value(title: Int, v: Double) = Column {
+    Text(stringResource(title), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(deg(v), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Medium)
+}
