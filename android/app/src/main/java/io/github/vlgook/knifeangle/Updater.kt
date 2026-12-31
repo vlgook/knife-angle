@@ -18,8 +18,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
 
-private const val LATEST = "https://api.github.com/repos/vlgook/knife-angle/releases/latest"
-private const val DOWNLOADS = "https://github.com/vlgook/knife-angle/releases/download/"
+private const val REPO = "https://github.com/vlgook/knife-angle"
+private const val API = "https://api.github.com/repos/vlgook/knife-angle/releases/latest"
 
 /**
  * Перевірка нової версії на GitHub під час кожного запуску.
@@ -41,24 +41,42 @@ class Updater(private val context: Context) {
         private set
 
     fun check() = thread(name = "update-check") {
-        try {
-            val c = open(LATEST)
-            val json = try {
-                if (c.responseCode != 200) return@thread
-                JSONObject(c.inputStream.bufferedReader().readText())
-            } finally { c.disconnect() }
-            val version = json.getString("tag_name").removePrefix("v")
-            if (!isNewer(version, BuildConfig.VERSION_NAME)) return@thread
-            val assets = json.getJSONArray("assets")
-            val apk = (0 until assets.length()).map { assets.getJSONObject(it) }
-                .firstOrNull { it.getString("name").endsWith(".apk") } ?: return@thread
-            val url = apk.getString("browser_download_url")
-            if (!url.startsWith(DOWNLOADS)) return@thread
-            val r = Release(version, plain(json.optString("body")), url, apk.optLong("size"))
-            ui.post { release = r }
-        } catch (e: Exception) {
-            Log.i("Updater", "check skipped: $e")
-        }
+        val r = attempt { fromApi() } ?: attempt { fromPage() } ?: return@thread
+        if (isNewer(r.version, BuildConfig.VERSION_NAME)) ui.post { release = r }
+    }
+
+    private fun attempt(find: () -> Release): Release? = try { find() } catch (e: Exception) {
+        Log.i("Updater", "check: $e")
+        null
+    }
+
+    private fun fromApi(): Release {
+        val c = open(API)
+        val json = try {
+            if (c.responseCode != 200) throw IOException("API HTTP ${c.responseCode}")
+            JSONObject(c.inputStream.bufferedReader().readText())
+        } finally { c.disconnect() }
+        val assets = json.getJSONArray("assets")
+        val apk = (0 until assets.length()).map { assets.getJSONObject(it) }.first { it.getString("name").endsWith(".apk") }
+        val url = apk.getString("browser_download_url")
+        if (!url.startsWith("$REPO/releases/download/")) throw IOException("unexpected address")
+        return Release(json.getString("tag_name").removePrefix("v"), plain(json.optString("body")), url, apk.optLong("size"))
+    }
+
+    /**
+     * API дає 60 запитів на годину на одну IP-адресу, а в мобільного оператора її ділять тисячі абонентів.
+     * Сторінка останнього релізу такого ліміту не має: вона переспрямовує на адресу з номером версії.
+     */
+    private fun fromPage(): Release {
+        val c = open("$REPO/releases/latest")
+        val to = try {
+            c.instanceFollowRedirects = false
+            c.requestMethod = "HEAD"
+            c.responseCode
+            c.getHeaderField("Location") ?: throw IOException("no redirect")
+        } finally { c.disconnect() }
+        val v = Regex("/releases/tag/v([0-9.]+)$").find(to)?.groupValues?.get(1) ?: throw IOException("no version in $to")
+        return Release(v, "", "$REPO/releases/download/v$v/Knife-Angle.apk", 0)
     }
 
     fun dismiss() {
@@ -78,8 +96,10 @@ class Updater(private val context: Context) {
                 val dir = File(context.cacheDir, "updates").apply { deleteRecursively(); mkdirs() }
                 val file = File(dir, "Knife-Angle-${r.version}.apk")
                 val c = open(r.apk)
+                val size: Long
                 try {
                     if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
+                    size = if (r.size > 0) r.size else c.contentLength.toLong()
                     c.inputStream.use { input ->
                         file.outputStream().use { out ->
                             val buf = ByteArray(64 * 1024)
@@ -90,13 +110,13 @@ class Updater(private val context: Context) {
                                 if (cancelled) return@thread
                                 out.write(buf, 0, n)
                                 done += n
-                                val p = if (r.size > 0) (done.toFloat() / r.size).coerceAtMost(1f) else 0f
+                                val p = if (size > 0) (done.toFloat() / size).coerceAtMost(1f) else 0f
                                 ui.post { if (!cancelled) progress = p }
                             }
                         }
                     }
                 } finally { c.disconnect() }
-                if (r.size > 0 && file.length() != r.size) throw IOException("size ${file.length()} of ${r.size}")
+                if (size > 0 && file.length() != size) throw IOException("size ${file.length()} of $size")
                 ui.post { if (!cancelled) { progress = null; install(file) } }
             } catch (e: Exception) {
                 Log.w("Updater", "download failed", e)
