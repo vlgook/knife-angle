@@ -32,9 +32,10 @@ import kotlin.math.abs
 @Composable
 fun CapturedDialog(m: Meter, v: Double) {
     var saving by rememberSaveable { mutableStateOf(false) }
-    val first = m.side1
+    val first = if (m.single) null else m.side1
+    val record = { m.recordSharpening(m.perSide(v)); m.rememberSide(null); m.closeCaptured() }
     if (saving) {
-        KnifeEditor(m, null, m.full(v) / 2) { saving = false; m.closeCaptured() }
+        KnifeEditor(m, null, m.perSide(v)) { saving = false; m.closeCaptured() }
         return
     }
     Dialog({ m.closeCaptured() }, DialogProperties(usePlatformDefaultWidth = false)) {
@@ -45,7 +46,7 @@ fun CapturedDialog(m: Meter, v: Double) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (first == null) {
                     Text(stringResource(R.string.cap_title, deg(v)), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.cap_text, deg(v * 2)), style = MaterialTheme.typography.bodyMedium)
+                    Text(if (m.single) stringResource(R.string.cap_single) else stringResource(R.string.cap_text, deg(v * 2)), style = MaterialTheme.typography.bodyMedium)
                 } else {
                     Text(stringResource(R.string.cmp_title, deg(abs(first - v))), style = MaterialTheme.typography.titleLarge)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -63,7 +64,10 @@ fun CapturedDialog(m: Meter, v: Double) {
                 if (!room) Text(stringResource(R.string.own_limit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilledTonalButton({ saving = true }, Modifier.weight(1f), enabled = room) { Text(stringResource(R.string.cap_save), maxLines = 1) }
-                    if (first == null) Button({ m.rememberSide(v); m.closeCaptured() }, Modifier.weight(1f)) { Text(stringResource(R.string.cap_side), maxLines = 1) }
+                    // в одній фасці порівнювати нема з чим
+                    if (m.single) Button({ record() }, Modifier.weight(1f)) {
+                        Text(stringResource(R.string.cap_record, m.knife?.name.orEmpty()), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    } else if (first == null) Button({ m.rememberSide(v); m.closeCaptured() }, Modifier.weight(1f)) { Text(stringResource(R.string.cap_side), maxLines = 1) }
                     else Button({ m.rememberSide(null); m.closeCaptured() }, Modifier.weight(1f)) { Text(stringResource(R.string.cmp_done), maxLines = 1) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -71,8 +75,8 @@ fun CapturedDialog(m: Meter, v: Double) {
                         Text(stringResource(if (first == null) R.string.cancel else R.string.cmp_again), maxLines = 1)
                     }
                     // заточку записуємо лише до вибраного свого ножа
-                    m.knife?.takeIf { it.own }?.let { k ->
-                        TextButton({ m.recordSharpening(m.full(v) / 2); m.rememberSide(null); m.closeCaptured() }, Modifier.weight(1f)) {
+                    m.knife?.takeIf { it.own && !it.single }?.let { k ->
+                        TextButton({ record() }, Modifier.weight(1f)) {
                             Text(stringResource(R.string.cap_record, k.name), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }

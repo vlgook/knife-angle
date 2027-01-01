@@ -48,11 +48,11 @@
     <string name="help_zero_title">1. Set zero on the table</string>
     <string name="help_zero">Take the knife off. Stand the phone on its long edge without buttons on the table, along the slope from the post outwards. Tap Set zero and keep the phone still until the signal.</string>
     <string name="help_rod_title">2. Measure on the rod</string>
-    <string name="help_rod">Fix the knife and rest the stone on the edge. Stand the same phone edge on the rod, with the same end towards the blade. The screen must face the same way as in step 1. Move the guide along the post: higher makes the angle bigger, lower makes it smaller. Within ±0.5° of the target you get a sound and a vibration.\n\nRepeat both steps after fitting a stone of another thickness or moving the sharpener.</string>
+    <string name="help_rod">Fix the knife and rest the stone on the edge. Stand the same phone edge on the rod, with the same end towards the blade. The screen must face the same way as in step 1. Move the guide along the post: higher makes the angle bigger, lower makes it smaller. The arrow by the number shows which way. Within the tolerance you get a tick mark, a sound and a vibration.\n\nRepeat both steps after fitting a stone of another thickness or moving the sharpener.</string>
     <string name="help_square_title">3. Measure opposite the post</string>
     <string name="help_square">View from above. The rod must meet the blade at a right angle. Swing it aside and the phone shows less, although nobody has touched the guide.</string>
     <string name="help_edge_title">Per side and inclusive angle</string>
-    <string name="help_edge">The phone measures one side of the blade, 20° in the picture. The inclusive angle is twice that, 40°, when both sides are sharpened equally. The knife list, the target and the scale all show the angle per side. You can add up to five knives of your own.</string>
+    <string name="help_edge">The phone measures one side of the blade, 20° in the picture. The inclusive angle is twice that, 40°, when both sides are sharpened equally. The knife list, the target and the scale all show the angle per side. You can add up to five knives of your own.\n\nA yanagiba, a deba or a chisel has one bevel. Mark your knife as Single bevel and the inclusive angle is not doubled.</string>
     <string name="knife_list">Knife and angle per side</string>
     <string name="knife_custom">Custom angle</string>
     <string name="own_add">Add your own</string>
@@ -98,7 +98,7 @@
     <string name="own_delete_sure">Really delete?</string>
     <string name="signals">Signals</string>
     <string name="voice">Voice</string>
-    <string name="voice_about">The voice tells how far to raise or lower the rod. Works offline.</string>
+    <string name="voice_about">Parking sensor: beeps get faster near the target. The voice says how far to raise or lower the rod, offline.</string>
     <string name="voice_missing">This phone has no offline English voice. Install one in Android settings under Text-to-speech.</string>
     <string name="voice_on">Voice hints are on</string>
     <string name="voice_zero">Zero set</string>
@@ -118,8 +118,8 @@
     <string name="stone_check">This keeps the angle. Then check it with the phone.</string>
     <string name="cap_record">Sharpened: %1$s</string>
     <string name="done_line">sharpened %1$s, %2$s</string>
-    <string name="help_more_title">Stone, voice and log</string>
-    <string name="help_more">Different stone: the stone icon at the top. Enter the thickness of the old and the new stone to see how far to move the guide on a vertical post.\n\nVoice: the speaker icon at the top. It says “up 2 degrees” while you turn the guide and cannot see the screen.\n\nLog: pick a knife of your own, capture the angle and tap Sharpened. The date and the angle appear under its name in the knife list.</string>
+    <string name="help_more_title">Signals, stone and log</string>
+    <string name="help_more">Signals: the speaker icon at the top. Sound, vibration, voice and the parking sensor, which beeps faster near the target. The tolerance is there too: ±0.5°, ±1° or ±2°.\n\nDifferent stone: the stone icon next to it. Enter the thickness of the old and the new stone to see how far to move the guide on a vertical post.\n\nThe voice says “up 2 degrees” while you turn the guide and cannot see the screen.\n\nLog: pick a knife of your own, capture the angle and tap Sharpened. The date and the angle appear under its name in the knife list.</string>
     <string name="help_privacy_title">Your data stays with you</string>
     <string name="help_privacy">The app collects no personal data. No ads, no accounts, no analytics. Knives, angles and sharpening dates stay on the phone, and in your own Android backup if it is on.\n\nThe internet is used for one thing: to ask GitHub whether there is a new version and download it.</string>
     <plurals name="voice_whole">
@@ -130,4 +130,8 @@
         <item quantity="one">%1$d.5 degrees</item>
         <item quantity="other">%1$d.5 degrees</item>
     </plurals>
+    <string name="pacing">Parking sensor</string>
+    <string name="tolerance">Tolerance</string>
+    <string name="own_single">Single bevel</string>
+    <string name="cap_single">The blade has a single bevel, so this is the inclusive angle.</string>
 </resources>

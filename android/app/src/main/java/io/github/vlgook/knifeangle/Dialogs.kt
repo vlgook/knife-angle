@@ -2,6 +2,8 @@ package io.github.vlgook.knifeangle
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -11,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -47,29 +50,42 @@ private fun Window(onClose: () -> Unit, content: @Composable () -> Unit) {
     }
 }
 
-/** Звук, вібрація й голос. */
+/** Як застосунок подає сигнал і з яким допуском. По два перемикачі в рядок, щоб усе вміщувалося на малому екрані. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SignalsDialog(m: Meter, onClose: () -> Unit) = Window(onClose) {
     Text(stringResource(R.string.signals), style = MaterialTheme.typography.titleLarge)
-    Toggle(R.string.sound, m.sound) { m.toggleSound() }
-    Toggle(R.string.vibration, m.vibration) { m.toggleVibration() }
-    Toggle(R.string.voice, m.voice) { m.toggleVoice() }
+    Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        Toggle(R.string.sound, m.sound, Modifier.weight(1f)) { m.toggleSound() }
+        Toggle(R.string.vibration, m.vibration, Modifier.weight(1f)) { m.toggleVibration() }
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+        Toggle(R.string.pacing, m.pacing, Modifier.weight(1f)) { m.togglePacing() }
+        Toggle(R.string.voice, m.voice, Modifier.weight(1f)) { m.toggleVoice() }
+    }
     Text(
         stringResource(if (m.voice && m.speaker.missing) R.string.voice_missing else R.string.voice_about),
         style = MaterialTheme.typography.bodySmall,
         color = if (m.voice && m.speaker.missing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.Center) {
+            Text(stringResource(R.string.tolerance), Modifier.align(Alignment.CenterVertically), style = MaterialTheme.typography.bodyLarge)
+            for (t in TOLERANCES) FilterChip(
+                selected = m.tolerance == t, onClick = { m.chooseTolerance(t) },
+                label = { Text(if (t % 1.0 == 0.0) "±${t.toInt()}°" else "±${deg(t)}", maxLines = 1) },
+            )
+        }
         TextButton(onClose) { Text(stringResource(R.string.cmp_done)) }
     }
 }
 
 @Composable
-private fun Toggle(title: Int, on: Boolean, flip: () -> Unit) {
+private fun Toggle(title: Int, on: Boolean, modifier: Modifier, flip: () -> Unit) {
     // TalkBack читає «увімкнено»/«вимкнено» мовою застосунку
     val state = stringResource(if (on) R.string.state_on else R.string.state_off)
     Row(
-        Modifier.fillMaxWidth().toggleable(on, role = Role.Switch) { flip() }
+        modifier.toggleable(on, role = Role.Switch) { flip() }
             .semantics { stateDescription = state }.heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

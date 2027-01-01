@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -161,9 +162,10 @@ internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target, onClos
     val start = short(k?.angle ?: prefill).removeSuffix("°")
     var angle by rememberSaveable { mutableStateOf(start) }
     var sure by rememberSaveable { mutableStateOf(false) }
+    var single by rememberSaveable { mutableStateOf(k?.single ?: false) }
     val parsed = parseAngle(angle)
     val ok = parsed != null && name.isNotBlank()
-    val save = { if (parsed != null && ok) { m.saveOwn(k?.id, name.trim(), parsed); onClose() } }
+    val save = { if (parsed != null && ok) { m.saveOwn(k?.id, name.trim(), parsed, single); onClose() } }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             Modifier.padding(16.dp).widthIn(max = 560.dp),
@@ -192,7 +194,11 @@ internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target, onClos
                     if (parsed == null) Text(
                         stringResource(R.string.own_range), Modifier.weight(1f).padding(horizontal = 8.dp),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
-                    ) else Spacer(Modifier.weight(1f))
+                    ) else {
+                        // місця в рядку мало: під час підтвердження видалення позначку ховаємо
+                        if (!sure) FilterChip(single, { single = !single }, { Text(stringResource(R.string.own_single), maxLines = 1) })
+                        Spacer(Modifier.weight(1f))
+                    }
                     TextButton(onClose) { Text(stringResource(R.string.cancel)) }
                     TextButton({ save() }, enabled = ok) { Text(stringResource(R.string.own_save)) }
                 }

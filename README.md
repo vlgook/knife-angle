@@ -22,7 +22,7 @@
 
 1. **Обнули.** Зніми ніж. Постав телефон довгим ребром без кнопок на площадку, вздовж нахилу від стійки до краю, і натисни «Обнулити на площадці».
 2. **Виміряй.** Закріпи ніж, опусти камінь на лезо. Постав те саме ребро на стрижень, екраном у той самий бік. Стрижень має йти до леза під прямим кутом.
-3. **Виставляй.** Рухай напрямну по стійці, доки не почуєш сигнал. Він лунає в межах ±0,5° від цілі.
+3. **Виставляй.** Рухай напрямну по стійці, стрілка біля числа показує, куди. Коли кут у допуску, стрілка стає галочкою, лунає сигнал. Допуск вибирається: ±0,5°, ±1° або ±2°.
 
 Зсунув точилку – повтори все з першого кроку. Для каменя іншої товщини є [поправка](#інший-камінь).
 
@@ -40,6 +40,8 @@
 | Тактичний | 20° | 40° |
 | Для замороженого | 22,5° | 45° |
 | Сікач, для дерева, шкіри | 25° | 50° |
+
+Для лез з однією фаскою (янагіба, деба) познач у своєму ножі «Одна фаска»: повний кут не подвоюватиметься.
 
 Якщо виробник вказав інший кут, бери його. До списку можна додати до п'яти своїх ножів, від 7,5° до 40° на сторону.
 
@@ -59,9 +61,9 @@
 
 Значок каменя вгорі. Впиши товщину старого й нового каменя, і застосунок скаже, на скільки міліметрів посунути напрямну, щоб кут лишився. Розрахунок для точилок, де напрямна рухається по вертикальній стійці. Після цього перевір кут телефоном.
 
-## Голос
+## Сигнали
 
-Вмикається значком динаміка вгорі. Каже «вище на 2 градуси» і «кут виставлено», доки ти крутиш напрямну і не бачиш екрана. Говорить системний синтезатор телефона, лише голосом, який працює без інтернету.
+Значок динаміка вгорі: звук, вібрація, парктронік, голос і допуск. **Парктронік** пищить дедалі частіше, що ближче кут до цілі. **Голос** каже «вище на 2 градуси» і «кут виставлено», доки ти крутиш напрямну і не бачиш екрана. Говорить системний синтезатор телефона, лише голосом, який працює без інтернету.
 
 ## Журнал
 
@@ -96,7 +98,7 @@ Turns an Android phone into an angle gauge for guided-rod knife sharpeners that 
 
 1. Take the knife off. Stand the phone on its long edge without buttons on the table, along the slope, and tap **Set zero on the table**.
 2. Fix the knife, rest the stone on the edge and stand the same phone edge on the rod, screen facing the same way. Keep the rod square to the blade.
-3. Move the guide along the post until the phone beeps and vibrates: you are within ±0.5° of the target.
+3. Move the guide along the post in the direction of the arrow until it turns into a tick mark and the phone beeps and vibrates. The tolerance is ±0.5°, ±1° or ±2°.
 
 | Knife | Per side | Inclusive angle |
 |---|---|---|
@@ -113,7 +115,7 @@ The list, the scale and the target show the angle per side. Your own knives can 
 
 **Capture** stores the measured angle. Save it as one of up to five knives of your own, or compare both sides of the blade. The in-app help explains how to find the factory angle with a marker.
 
-**Different stone:** enter the thickness of the old and the new stone to see how many millimetres to move the guide on a vertical post. **Voice:** hints such as “up 2 degrees” while you turn the guide, spoken by the phone's own offline voice. **Log:** the date and angle of the last sharpening are kept with each knife of your own.
+**Different stone:** enter the thickness of the old and the new stone to see how many millimetres to move the guide on a vertical post. **Voice:** hints such as “up 2 degrees” while you turn the guide, spoken by the phone's own offline voice. **Parking sensor:** beeps that get faster near the target. **Single bevel:** mark a yanagiba or a deba, and its inclusive angle is not doubled. **Log:** the date and angle of the last sharpening are kept with each knife of your own.
 
 The angle per side is the difference between the rod and table tilt, so a constant sensor error mostly cancels out. The only connection is to GitHub, to check for a newer version and download it; GitHub sees your IP address, as any website does. Knives, angles and dates stay on the phone and in your own Android backup if it is on.
 

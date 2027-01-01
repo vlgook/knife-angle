@@ -30,6 +30,7 @@ class Meter(context: Context) : SensorEventListener {
     private val level = Level()
     private val signal = TargetSignal()
     private val guide = VoiceGuide()
+    private val pacer = Pacer()
     val speaker = Speaker(context)
 
     val hasSensor = accel != null
@@ -60,6 +61,27 @@ class Meter(context: Context) : SensorEventListener {
     var voice by mutableStateOf(prefs.getBoolean("voice", false))
         private set
 
+    /** Звук, що пришвидшується біля цілі. */
+    var pacing by mutableStateOf(prefs.getBoolean("pacing", false))
+        private set
+    var tolerance by mutableDoubleStateOf(prefs.getFloat("tolerance", TOLERANCE.toFloat()).toDouble())
+        private set
+
+    fun togglePacing() { pacing = !pacing; prefs.edit().putBoolean("pacing", pacing).apply() }
+
+    fun chooseTolerance(v: Double) {
+        tolerance = v
+        prefs.edit().putFloat("tolerance", v.toFloat()).apply()
+        useTolerance()
+    }
+
+    private fun useTolerance() {
+        signal.tolerance = tolerance
+        guide.tolerance = tolerance
+        signal.rearm()
+        guide.reset()
+    }
+
     /** Товщина каменя, який зараз на стрижні, мм; 0 – ще не вказано. */
     var stone by mutableDoubleStateOf(prefs.getFloat("stone", 0f).toDouble())
         private set
@@ -76,8 +98,13 @@ class Meter(context: Context) : SensorEventListener {
     var side1 by mutableStateOf<Double?>(null)
         private set
 
-    /** Повний кут: сума двох сторін, а доки виміряно одну – подвоєний. */
-    fun full(angle: Double) = angle + (side1 ?: angle)
+    val single get() = knife?.single == true
+
+    /** Повний кут: сума двох сторін, а доки виміряно одну – подвоєний. Одна фаска – лише сам кут. */
+    fun full(angle: Double) = if (single) angle else angle + (side1 ?: angle)
+
+    /** Кут на сторону для запису: середнє, якщо виміряно обидві. */
+    fun perSide(angle: Double) = if (single) angle else full(angle) / 2
 
     val angle: Double?
         get() {
@@ -94,6 +121,7 @@ class Meter(context: Context) : SensorEventListener {
     init {
         // готовий кут могли змінити в новій версії: беремо чинний, а не збережене число
         knife?.let { target = it.angle }
+        useTolerance()
         if (prefs.contains("table")) {
             table = prefs.getFloat("table", 0f).toDouble()
             tableAt = prefs.getLong("tableAt", 0L)
@@ -171,10 +199,11 @@ class Meter(context: Context) : SensorEventListener {
     }
 
     /** Додати свій ніж або змінити наявний з номером [id]; він одразу стає вибраним. */
-    fun saveOwn(id: String?, name: String, angle: Double) {
+    fun saveOwn(id: String?, name: String, angle: Double, single: Boolean) {
         if (id == null && ownKnives.size >= OWN_KNIVES_MAX) return
         val old = ownKnives.find { it.id == id }
-        val k = old?.copy(angle = angle, name = name) ?: Knife("own${System.currentTimeMillis()}", angle, name = name)
+        val k = old?.copy(angle = angle, name = name, single = single)
+            ?: Knife("own${System.currentTimeMillis()}", angle, name = name, single = single)
         ownKnives = if (old == null) ownKnives + k else ownKnives.map { if (it.id == id) k else it }
         saveOwnKnives(prefs, ownKnives)
         choose(k)
@@ -247,6 +276,7 @@ class Meter(context: Context) : SensorEventListener {
         if (reversed) return
         val a = edgeAngle(v, z)
         if (signal.update(now, a, target)) beep(now)
+        if (pacing && captured == null && pacer.update(now, a, target, tolerance)) tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 50)
         if (voice && captured == null && level.edge != 0) guide.update(now, a, target, level.settled)?.let { speaker.sayShift(it) }
     }
 
