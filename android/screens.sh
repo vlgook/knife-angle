@@ -73,9 +73,9 @@ tap "Забути сторону" 6q-after; tilt 14
 # інший камінь: 5 → 7 мм при цілі 18° = 2,1 мм угору
 tap "Інший камінь" 6q-after; sleep 1; shot 6r-stone
 tap "Старий камінь" 6r-stone; sleep 2; adb shell input text 5; shot 6r-stone-old
-tap "Новий камінь" 6r-stone-old; sleep 1; adb shell input text 7; sleep 1; shot 6r-stone-result
+tap "Новий камінь" 6r-stone-old; sleep 1; adb shell input text 7; sleep 1; adb shell input keyevent ENTER; sleep 2; shot 6r-stone-result
 need 6r-stone-result "Підніми напрямну на 2,1" "Неправильна поправка на камінь"
-tap "Готово" 6r-stone-result; sleep 2; shot 6s-main
+tap "Готово" 6r-stone-result; sleep 2; shot 6s-main; need 6s-main "Зафіксувати" "Вікно каменя не закрилося"
 # голос: увімкнути й пройти від 14° до цілі 18°; фрази видно в журналі, навіть якщо в емуляторі немає українського голосу
 tap "Сигнали" 6s-main; sleep 1; shot 6s-signals; tap "Голос" 6s-signals; sleep 3; shot 6s-voice; tap "Готово" 6s-voice
 tilt 8; sleep 3; tilt 12; sleep 2; tilt 16; sleep 3

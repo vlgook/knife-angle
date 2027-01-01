@@ -78,7 +78,7 @@ private fun Toggle(title: Int, on: Boolean, flip: () -> Unit) {
     }
 }
 
-/** Інший камінь: на скільки посунути напрямну. Поля в один рядок, бо клавіатура лишає мало місця. */
+/** Інший камінь: на скільки посунути напрямну. Після другого числа клавіатура ховається й відкриває «Готово». */
 @Composable
 fun StoneDialog(m: Meter, onClose: () -> Unit) {
     var old by rememberSaveable { mutableStateOf(if (m.stone > 0) "${m.stone}".removeSuffix(".0").replace('.', ',') else "") }
@@ -88,7 +88,7 @@ fun StoneDialog(m: Meter, onClose: () -> Unit) {
     Window(onClose) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Field(R.string.stone_old, old, old.isNotEmpty() && a == null, Modifier.weight(1f)) { old = it }
-            Field(R.string.stone_new, new, new.isNotEmpty() && b == null, Modifier.weight(1f)) { new = it }
+            Field(R.string.stone_new, new, new.isNotEmpty() && b == null, Modifier.weight(1f), ImeAction.Done) { new = it }
         }
         val shift = if (a != null && b != null) guideShift(a, b, m.target) else null
         Text(
@@ -113,8 +113,11 @@ fun StoneDialog(m: Meter, onClose: () -> Unit) {
 }
 
 @Composable
-private fun Field(label: Int, value: String, bad: Boolean, modifier: Modifier, onChange: (String) -> Unit) = OutlinedTextField(
+private fun Field(
+    label: Int, value: String, bad: Boolean, modifier: Modifier,
+    action: ImeAction = ImeAction.Next, onChange: (String) -> Unit,
+) = OutlinedTextField(
     value, { onChange(it.take(5)) }, modifier, singleLine = true, isError = bad,
     label = { Text(stringResource(label), maxLines = 1) }, suffix = { Text(stringResource(R.string.mm)) },
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = action),
 )
