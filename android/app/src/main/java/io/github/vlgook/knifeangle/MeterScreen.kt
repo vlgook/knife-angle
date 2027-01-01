@@ -98,7 +98,7 @@ fun MeterScreen(m: Meter) {
 @Composable
 private fun GaugeCard(m: Meter, modifier: Modifier) {
     val angle = m.angle
-    val hit = angle != null && !m.zeroing && !m.reversed && abs(angle - m.target) <= m.tolerance
+    val hit = angle != null && !m.zeroing && !m.reversed && within(angle - m.target, m.tolerance)
     val scheme = MaterialTheme.colorScheme
     val bg by animateColorAsState(if (hit) scheme.primaryContainer else scheme.surfaceContainer, label = "bg")
     val fg = if (hit) scheme.onPrimaryContainer else scheme.onSurface
@@ -277,7 +277,7 @@ private fun advice(m: Meter): String {
         a == null || tilt == null || table == null -> stringResource(R.string.advice_zero)
         m.reversed -> stringResource(R.string.advice_reversed)
         a < 2.0 -> stringResource(R.string.advice_move)
-        abs(a - m.target) <= m.tolerance -> stringResource(R.string.advice_ok)
+        within(a - m.target, m.tolerance) -> stringResource(R.string.advice_ok)
         a < m.target -> stringResource(R.string.advice_up, deg(m.target - a))
         else -> stringResource(R.string.advice_down, deg(a - m.target))
     }
