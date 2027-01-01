@@ -96,7 +96,7 @@ class Level(private val windowMs: Long = 800) {
  * Сигнал лунає один раз, коли згладжений кут протримався в допуску [holdMs], і знову – лише після
  * виходу з нього. Повної нерухомості не вимагаємо: телефон тримають у руці, він завжди тремтить.
  */
-class TargetSignal(private val tolerance: Double = TOLERANCE, private val holdMs: Long = 250) {
+class TargetSignal(var tolerance: Double = TOLERANCE, private val holdMs: Long = 250) {
     private var armed = true
     private var since = -1L
 
@@ -114,7 +114,9 @@ class TargetSignal(private val tolerance: Double = TOLERANCE, private val holdMs
     fun rearm() { armed = true; since = -1L }
 }
 
+/** Допуск сигналу за замовчуванням; він же – межа, коли дві сторони леза вважаємо однаковими. */
 const val TOLERANCE = 0.5
+val TOLERANCES = listOf(0.5, 1.0, 2.0)
 const val TARGET_MIN = 7.5
 const val TARGET_MAX = 40.0
 
@@ -153,17 +155,19 @@ class VoiceGuide(private val pauseMs: Long = 2500) {
     private var last: Double? = null
     private var lastAt = Long.MIN_VALUE / 2
 
+    var tolerance = TOLERANCE
+
     fun reset() { last = null }
 
     fun update(tMs: Long, angle: Double, target: Double, settled: Boolean): Double? {
         val d = target - angle
         // менше 2° – телефон ще на площадці; понад 25° від цілі – його взяли в руки
         if (!settled || angle < 2 || abs(d) > 25) return null
-        val ok = abs(d) <= TOLERANCE
+        val ok = abs(d) <= tolerance
         val l = last
         if (ok) { if (l == 0.0) return null } else {
             if (tMs - lastAt < pauseMs) return null
-            if (l == 0.0 && abs(d) <= TOLERANCE + 0.3) return null
+            if (l == 0.0 && abs(d) <= tolerance + 0.3) return null
             if (l != null && l != 0.0 && abs(d - l) < 0.4) return null
         }
         last = if (ok) 0.0 else d
@@ -174,3 +178,29 @@ class VoiceGuide(private val pauseMs: Long = 2500) {
 
 /** Різниця в половинах градуса для голосу, щонайменше одна. */
 fun halfDegrees(d: Double): Int = (abs(d) * 2).roundToInt().coerceAtLeast(1)
+
+/**
+ * Парктронік: що ближче до цілі, то частіше сигнал. У допуску мовчить, там звучить звичайний сигнал цілі.
+ * Якщо кут не міняється [idleMs], теж замовкає: телефон просто стоїть.
+ */
+class Pacer(private val range: Double = 6.0, private val idleMs: Long = 4000) {
+    private var lastTick = Long.MIN_VALUE / 2
+    private var movedAt = Long.MIN_VALUE / 2
+    private var anchor = Double.NaN
+
+    fun update(tMs: Long, angle: Double, target: Double, tolerance: Double): Boolean {
+        if (anchor.isNaN() || abs(angle - anchor) > 0.3) { anchor = angle; movedAt = tMs }
+        val off = abs(angle - target) - tolerance
+        // менше 2° – телефон ще на площадці
+        if (angle < 2 || off <= 0 || off > range || tMs - movedAt > idleMs) return false
+        if (tMs - lastTick < interval(off)) return false
+        lastTick = tMs
+        return true
+    }
+
+    /** 120 мс біля самого допуску, 900 мс на краю [range]. */
+    fun interval(off: Double): Long = (120 + 780 * (off / range).coerceIn(0.0, 1.0)).toLong()
+}
+
+/** Розмір стрілки «вище-нижче», 0.4..1: що далі від цілі, то більша. */
+fun arrowSize(d: Double): Float = (0.4 + 0.6 * (abs(d) / 10).coerceAtMost(1.0)).toFloat()

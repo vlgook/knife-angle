@@ -168,4 +168,41 @@ class AngleTest {
     @Test fun halves() {
         assertEquals(1, halfDegrees(0.6)); assertEquals(5, halfDegrees(-2.4)); assertEquals(6, halfDegrees(2.8))
     }
+
+    @Test fun pacerSpeedsUpNearTarget() {
+        val p = Pacer()
+        assertTrue(p.interval(0.1) < p.interval(3.0) && p.interval(3.0) < p.interval(6.0))
+        /** Скільки сигналів за 3 с, якщо кут тримається біля [a]. */
+        fun ticks(a: Double, tol: Double = 0.5): Int {
+            val q = Pacer(); var n = 0
+            for (t in 0L until 3000L step 20) if (q.update(t, a, 17.5, tol)) n++
+            return n
+        }
+        assertTrue(ticks(16.5) > 2 * ticks(12.0))
+        assertEquals(0, ticks(17.3))          // у допуску
+        assertEquals(0, ticks(16.0, 2.0))     // ширший допуск
+        assertEquals(0, ticks(8.0))           // далеко
+        assertEquals(0, Pacer().let { q -> (0L..3000L step 20).count { t -> q.update(t, 0.5, 7.5, 0.5) } })  // площадка
+    }
+
+    @Test fun pacerStopsWhenNothingMoves() {
+        val p = Pacer()
+        var late = 0
+        for (t in 0L until 10000L step 20) if (p.update(t, 15.0, 17.5, 0.5) && t > 4100) late++
+        assertEquals(0, late)
+        assertTrue(p.update(10000, 15.5, 17.5, 0.5))  // напрямну знову рушили
+    }
+
+    @Test fun widerTolerance() {
+        val r = Run(TargetSignal(2.0))
+        assertEquals(1, r.hold(18.2, 1000))
+        assertEquals(0, r.hold(22.1, 1000))   // на межі повторів немає
+        val v = VoiceGuide().apply { tolerance = 2.0 }
+        assertEquals(0.0, v.update(0, 16.0, 17.5, true)!!, 0.0)
+    }
+
+    @Test fun arrowGrowsWithDistance() {
+        assertEquals(0.4f, arrowSize(0.0), 1e-6f); assertEquals(1f, arrowSize(-25.0), 1e-6f)
+        assertTrue(arrowSize(-2.0) < arrowSize(5.0))
+    }
 }

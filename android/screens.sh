@@ -53,7 +53,8 @@ tap "Більше на пів" 6b-pocket; sleep 1; shot 6b-custom
 # свої ножі: додати, побачити в списку, змінити, видалити
 tap "Свій кут" 6b-custom; sleep 1; shot 6f-list; tap "Додати свій" 6f-list; sleep 1; shot 6g-new
 tap "Назва ножа" 6g-new; sleep 2; adb shell input text Santoku; sleep 1; shot 6h-typed
-tap "Зберегти" 6h-typed; sleep 1; shot 6i-saved
+tap "Одна фаска" 6h-typed; sleep 1; tap "Зберегти" 6h-typed; sleep 1; shot 6i-saved
+need 6i-saved "повний 18,0°" "Одна фаска: повний кут подвоєно"
 # журнал: зафіксувати кут і записати заточку до свого ножа
 tap "Зафіксувати" 6i-saved; sleep 3; shot 6i-record; need 6i-record "Заточено: Santoku" "Немає запису заточки"
 tap "Заточено: Santoku" 6i-record; sleep 1
@@ -82,6 +83,11 @@ tilt 8; sleep 3; tilt 12; sleep 2; tilt 16; sleep 3
 adb logcat -d -s Voice > shots/voice.txt
 for w in "Вище на 4 градуси" "Кут виставлено" "Нижче на 4 градуси"; do grep -q "$w" shots/voice.txt || { echo "::error::Голос не сказав: $w"; BAD=1; }; done
 tap "Сигнали" 6s-main; sleep 1; tap "Голос" 6s-signals; sleep 1; tap "Готово" 6s-voice; tilt 14
+# допуск ±2°: кут 20° при цілі 18° уже в допуску; парктронік увімкнено, кут рухається до цілі
+tap "Сигнали" 6s-main; sleep 1; shot 6t-signals; tap "±2°" 6t-signals; tap "Парктронік" 6t-signals; sleep 1; shot 6t-chosen; tap "Готово" 6t-chosen; sleep 2; shot 6t-wide
+need 6t-wide "Кут виставлено" "Допуск ±2° не діє"
+tilt 7; tilt 8; tilt 9; shot 6t-pacing
+tap "Сигнали" 6s-main; sleep 1; tap "±0,5°" 6t-signals; tap "Парктронік" 6t-signals; sleep 1; tap "Готово" 6t-chosen; tilt 14
 adb shell wm size 1159x2576; adb shell wm density 474; sleep 3; shot 6c-his-screen
 # вузький екран 640×360 dp, потім ще й збільшений шрифт
 adb shell wm size 1080x1920; adb shell wm density 480; sleep 3; shot 6d-small
