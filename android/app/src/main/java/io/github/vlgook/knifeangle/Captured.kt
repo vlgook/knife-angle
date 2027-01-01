@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -65,8 +66,16 @@ fun CapturedDialog(m: Meter, v: Double) {
                     if (first == null) Button({ m.rememberSide(v); m.closeCaptured() }, Modifier.weight(1f)) { Text(stringResource(R.string.cap_side), maxLines = 1) }
                     else Button({ m.rememberSide(null); m.closeCaptured() }, Modifier.weight(1f)) { Text(stringResource(R.string.cmp_done), maxLines = 1) }
                 }
-                TextButton({ m.closeCaptured() }, Modifier.fillMaxWidth()) {
-                    Text(stringResource(if (first == null) R.string.cancel else R.string.cmp_again))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton({ m.closeCaptured() }, Modifier.weight(1f)) {
+                        Text(stringResource(if (first == null) R.string.cancel else R.string.cmp_again), maxLines = 1)
+                    }
+                    // заточку записуємо лише до вибраного свого ножа
+                    m.knife?.takeIf { it.own }?.let { k ->
+                        TextButton({ m.recordSharpening(m.full(v) / 2); m.rememberSide(null); m.closeCaptured() }, Modifier.weight(1f)) {
+                            Text(stringResource(R.string.cap_record, k.name), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
         }

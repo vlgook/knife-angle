@@ -96,4 +96,38 @@
     <string name="knife_craft">Cleaver, wood, leather</string>
     <string name="knife_frozen">Frozen food</string>
     <string name="own_delete_sure">Really delete?</string>
+    <string name="signals">Signals</string>
+    <string name="voice">Voice</string>
+    <string name="voice_about">The voice tells how far to raise or lower the rod. Works offline.</string>
+    <string name="voice_missing">This phone has no offline English voice. Install one in Android settings under Text-to-speech.</string>
+    <string name="voice_on">Voice hints are on</string>
+    <string name="voice_zero">Zero set</string>
+    <string name="voice_ok">Angle is set</string>
+    <string name="voice_up">Up %1$s</string>
+    <string name="voice_down">Down %1$s</string>
+    <string name="voice_half">half a degree</string>
+    <string name="voice_one_and_half">1.5 degrees</string>
+    <string name="stone">Different stone</string>
+    <string name="stone_old">Old stone</string>
+    <string name="stone_new">New stone</string>
+    <string name="mm">mm</string>
+    <string name="stone_hint">Measure both stones together with the backing plate, if there is one.</string>
+    <string name="stone_same">Leave the guide where it is</string>
+    <string name="stone_up">Raise the guide by %1$s mm</string>
+    <string name="stone_down">Lower the guide by %1$s mm</string>
+    <string name="stone_check">This keeps the angle. Then check it with the phone.</string>
+    <string name="cap_record">Sharpened: %1$s</string>
+    <string name="done_line">sharpened %1$s, %2$s</string>
+    <string name="help_more_title">Stone, voice and log</string>
+    <string name="help_more">Different stone: the stone icon at the top. Enter the thickness of the old and the new stone to see how far to move the guide on a vertical post.\n\nVoice: the speaker icon at the top. It says “up 2 degrees” while you turn the guide and cannot see the screen.\n\nLog: pick a knife of your own, capture the angle and tap Sharpened. The date and the angle appear under its name in the knife list.</string>
+    <string name="help_privacy_title">Your data stays with you</string>
+    <string name="help_privacy">The app collects no personal data. No ads, no accounts, no analytics. Knives, angles and sharpening dates stay on the phone, and in your own Android backup if it is on.\n\nThe internet is used for one thing: to ask GitHub whether there is a new version and download it.</string>
+    <plurals name="voice_whole">
+        <item quantity="one">%1$d degree</item>
+        <item quantity="other">%1$d degrees</item>
+    </plurals>
+    <plurals name="voice_and_half">
+        <item quantity="one">%1$d.5 degrees</item>
+        <item quantity="other">%1$d.5 degrees</item>
+    </plurals>
 </resources>

@@ -5,8 +5,14 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
-/** [angle] – кут на сторону. У свого ножа є [name], у готового [title]. */
-class Knife(val id: String, val angle: Double, val title: Int = 0, val name: String = "") {
+/**
+ * [angle] – кут на сторону. У свого ножа є [name], у готового [title].
+ * [doneAt] і [doneAngle] – коли й під яким кутом свій ніж заточено востаннє, 0 – не записано.
+ */
+data class Knife(
+    val id: String, val angle: Double, val title: Int = 0, val name: String = "",
+    val doneAt: Long = 0, val doneAngle: Double = 0.0,
+) {
     val own get() = title == 0
 }
 
@@ -28,12 +34,14 @@ const val KNIFE_NAME_MAX = 24
 fun loadOwnKnives(p: SharedPreferences): List<Knife> = try {
     val a = JSONArray(p.getString("ownKnives", "[]"))
     (0 until a.length()).map { a.getJSONObject(it) }
-        .map { Knife(it.getString("id"), it.getDouble("full") / 2, name = it.getString("name")) }
+        .map { Knife(it.getString("id"), it.getDouble("full") / 2, name = it.getString("name"),
+            doneAt = it.optLong("doneAt"), doneAngle = it.optDouble("doneAngle", 0.0)) }
         .take(OWN_KNIVES_MAX)
 } catch (_: JSONException) { emptyList() }
 
 fun saveOwnKnives(p: SharedPreferences, list: List<Knife>) {
     val a = JSONArray()
-    for (k in list) a.put(JSONObject().put("id", k.id).put("name", k.name).put("full", k.angle * 2))
+    for (k in list) a.put(JSONObject().put("id", k.id).put("name", k.name).put("full", k.angle * 2)
+        .put("doneAt", k.doneAt).put("doneAngle", k.doneAngle))
     p.edit().putString("ownKnives", a.toString()).apply()
 }

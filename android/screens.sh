@@ -46,7 +46,7 @@ vib steady
 adb emu sensor set acceleration -9.52:-2.37:0; sleep 2; shot 5-reversed
 tilt 14
 tap "Довідка" 4-hit; sleep 1; shot 6-help
-for i in 1 2 3 4 5 6 7 8 9 10; do adb shell input swipe 1200 850 1200 250 1500; sleep 1; shot 6-help-$i; done
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13; do adb shell input swipe 1200 850 1200 250 1500; sleep 1; shot 6-help-$i; done
 adb shell input keyevent BACK
 tap "Шеф-ніж" 4-hit; sleep 1; shot 6a-list; tap "Туристичний" 6a-list; sleep 1; shot 6b-pocket
 tap "Більше на пів" 6b-pocket; sleep 1; shot 6b-custom
@@ -54,7 +54,11 @@ tap "Більше на пів" 6b-pocket; sleep 1; shot 6b-custom
 tap "Свій кут" 6b-custom; sleep 1; shot 6f-list; tap "Додати свій" 6f-list; sleep 1; shot 6g-new
 tap "Назва ножа" 6g-new; sleep 2; adb shell input text Santoku; sleep 1; shot 6h-typed
 tap "Зберегти" 6h-typed; sleep 1; shot 6i-saved
-tap "Santoku" 6i-saved; sleep 1; shot 6j-list; adb shell input swipe 1200 850 1200 250 800; sleep 1; shot 6j-list-end; adb shell input swipe 1200 300 1200 900 800; sleep 1; tap "Змінити" 6j-list; sleep 1; shot 6k-edit
+# журнал: зафіксувати кут і записати заточку до свого ножа
+tap "Зафіксувати" 6i-saved; sleep 3; shot 6i-record; need 6i-record "Заточено: Santoku" "Немає запису заточки"
+tap "Заточено: Santoku" 6i-record; sleep 1
+tap "Santoku" 6i-saved; sleep 1; shot 6j-list; need 6j-list "заточено" "Дата заточки не з’явилася у списку"
+ adb shell input swipe 1200 850 1200 250 800; sleep 1; shot 6j-list-end; adb shell input swipe 1200 300 1200 900 800; sleep 1; tap "Змінити" 6j-list; sleep 1; shot 6k-edit
 tap "Видалити" 6k-edit; sleep 1; shot 6k-sure; need 6k-sure "Точно видалити" "Видалення без підтвердження"
 tap "Точно видалити" 6k-sure; sleep 1; shot 6l-deleted
 # фіксація: сторона 1 = 20°, сторона 2 = 18,5°, зберегти як ніж
@@ -66,11 +70,23 @@ tap "Це сторона 1" 6m-captured; sleep 1; shot 6n-side1
 tilt 12.5; tap "Зафіксувати" 6n-side1; sleep 3; shot 6o-compare
 tap "Зберегти як ніж" 6o-compare; sleep 1; shot 6p-save; adb shell input keyevent BACK; sleep 1; shot 6q-after
 tap "Забути сторону" 6q-after; tilt 14
+# інший камінь: 5 → 7 мм при цілі 18° = 2,1 мм угору
+tap "Інший камінь" 6q-after; sleep 1; shot 6r-stone
+tap "Старий камінь" 6r-stone; sleep 2; adb shell input text 5; shot 6r-stone-old
+tap "Новий камінь" 6r-stone-old; sleep 1; adb shell input text 7; sleep 1; shot 6r-stone-result
+need 6r-stone-result "Підніми напрямну на 2,1" "Неправильна поправка на камінь"
+tap "Готово" 6r-stone-result; sleep 2; shot 6s-main
+# голос: увімкнути й пройти від 14° до цілі 18°; фрази видно в журналі, навіть якщо в емуляторі немає українського голосу
+tap "Сигнали" 6s-main; sleep 1; shot 6s-signals; tap "Голос" 6s-signals; sleep 3; shot 6s-voice; tap "Готово" 6s-voice
+tilt 8; sleep 3; tilt 12; sleep 2; tilt 16; sleep 3
+adb logcat -d -s Voice > shots/voice.txt
+for w in "Вище на 4 градуси" "Кут виставлено" "Нижче на 4 градуси"; do grep -q "$w" shots/voice.txt || { echo "::error::Голос не сказав: $w"; BAD=1; }; done
+tap "Сигнали" 6s-main; sleep 1; tap "Голос" 6s-signals; sleep 1; tap "Готово" 6s-voice; tilt 14
 adb shell wm size 1159x2576; adb shell wm density 474; sleep 3; shot 6c-his-screen
 # вузький екран 640×360 dp, потім ще й збільшений шрифт
 adb shell wm size 1080x1920; adb shell wm density 480; sleep 3; shot 6d-small
 tap "Свій кут" 6d-small; sleep 1; shot 6d-small-list; adb shell input keyevent BACK
-adb shell settings put system font_scale 1.3; sleep 3; shot 6e-small-bigfont; adb shell settings put system font_scale 1.0
+adb shell settings put system font_scale 1.3; sleep 3; shot 6e-small-bigfont; tap "Сигнали" 6e-small-bigfont; sleep 1; shot 6e-small-signals; adb shell input keyevent BACK; adb shell settings put system font_scale 1.0
 adb shell wm size reset; adb shell wm density reset; sleep 3
 adb shell cmd uimode night yes; sleep 3; shot 7-dark
 

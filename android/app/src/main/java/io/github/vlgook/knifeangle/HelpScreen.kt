@@ -66,6 +66,8 @@ fun HelpScreen(onClose: () -> Unit) {
                 HelpCard(R.string.help_edge_title, R.string.help_edge) { blade(art, "20°", 20f, "40°") }
                 HelpCard(R.string.help_marker_title, R.string.help_marker) { marker(art) }
                 HelpCard(R.string.help_sides_title, R.string.help_sides) { blade(art, "18°", 18f, "39°", "21°", 21f) }
+                HelpCard(R.string.help_more_title, R.string.help_more)
+                HelpCard(R.string.help_privacy_title, R.string.help_privacy)
                 Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.version, BuildConfig.VERSION_NAME),
