@@ -205,4 +205,10 @@ class AngleTest {
         assertEquals(0.4f, arrowSize(0.0), 1e-6f); assertEquals(1f, arrowSize(-25.0), 1e-6f)
         assertTrue(arrowSize(-2.0) < arrowSize(5.0))
     }
+
+    @Test fun toleranceMatchesTheScreen() {
+        assertTrue(within(2.0004, 2.0)); assertTrue(within(-0.54, 0.5))   // на екрані 2,0 і 0,5
+        assertFalse(within(2.06, 2.0)); assertFalse(within(-0.56, 0.5))   // 2,1 і 0,6
+        assertEquals(1, Run(TargetSignal(2.0)).hold(22.0004, 1000))
+    }
 }

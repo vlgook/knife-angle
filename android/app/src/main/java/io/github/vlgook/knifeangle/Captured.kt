@@ -55,7 +55,7 @@ fun CapturedDialog(m: Meter, v: Double) {
                         Value(R.string.cmp_full, first + v)
                     }
                     Text(
-                        if (abs(first - v) <= TOLERANCE) stringResource(R.string.cmp_same)
+                        if (within(first - v, TOLERANCE)) stringResource(R.string.cmp_same)
                         else stringResource(if (v < first) R.string.cmp_up else R.string.cmp_down, deg(abs(first - v))),
                         style = MaterialTheme.typography.bodyMedium,
                     )

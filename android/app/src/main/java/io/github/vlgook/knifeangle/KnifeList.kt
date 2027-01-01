@@ -168,7 +168,7 @@ internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target, onClos
     val save = { if (parsed != null && ok) { m.saveOwn(k?.id, name.trim(), parsed, single); onClose() } }
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
-            Modifier.padding(16.dp).widthIn(max = 560.dp),
+            Modifier.padding(horizontal = 16.dp, vertical = 4.dp).widthIn(max = 560.dp),
             shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp)) {

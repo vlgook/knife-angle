@@ -102,7 +102,7 @@ class TargetSignal(var tolerance: Double = TOLERANCE, private val holdMs: Long =
 
     fun update(tMs: Long, angle: Double, target: Double): Boolean {
         val d = abs(angle - target)
-        val moving = if (armed) d <= tolerance else d > tolerance + 0.3
+        val moving = if (armed) within(d, tolerance) else d > tolerance + 0.3
         if (!moving) { since = -1L; return false }
         if (since < 0) since = tMs
         if (tMs - since < holdMs) return false
@@ -117,6 +117,9 @@ class TargetSignal(var tolerance: Double = TOLERANCE, private val holdMs: Long =
 /** Допуск сигналу за замовчуванням; він же – межа, коли дві сторони леза вважаємо однаковими. */
 const val TOLERANCE = 0.5
 val TOLERANCES = listOf(0.5, 1.0, 2.0)
+
+/** Різниця [d] у допуску. Рахуємо з точністю екрана: якщо написано «2,0°», то для ±2° це вже ціль. */
+fun within(d: Double, tolerance: Double): Boolean = abs(d) < tolerance + 0.05
 const val TARGET_MIN = 7.5
 const val TARGET_MAX = 40.0
 
@@ -163,7 +166,7 @@ class VoiceGuide(private val pauseMs: Long = 2500) {
         val d = target - angle
         // менше 2° – телефон ще на площадці; понад 25° від цілі – його взяли в руки
         if (!settled || angle < 2 || abs(d) > 25) return null
-        val ok = abs(d) <= tolerance
+        val ok = within(d, tolerance)
         val l = last
         if (ok) { if (l == 0.0) return null } else {
             if (tMs - lastAt < pauseMs) return null
@@ -192,7 +195,7 @@ class Pacer(private val range: Double = 6.0, private val idleMs: Long = 4000) {
         if (anchor.isNaN() || abs(angle - anchor) > 0.3) { anchor = angle; movedAt = tMs }
         val off = abs(angle - target) - tolerance
         // менше 2° – телефон ще на площадці
-        if (angle < 2 || off <= 0 || off > range || tMs - movedAt > idleMs) return false
+        if (angle < 2 || within(angle - target, tolerance) || off > range || tMs - movedAt > idleMs) return false
         if (tMs - lastTick < interval(off)) return false
         lastTick = tMs
         return true
