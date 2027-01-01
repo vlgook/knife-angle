@@ -4,6 +4,8 @@
 
 Телефон замість кутоміра для точилок, на яких немає поділок. Ставиш його ребром на площадку, обнуляєш, переставляєш на стрижень і бачиш кут заточки. Коли кут збігся з потрібним, телефон подає звук і вібрацію.
 
+**Жодного збору персональних даних.** Без реклами, реєстрації та аналітики. Код відкритий, це можна перевірити.
+
 **[Завантажити APK](https://github.com/vlgook/knife-angle/releases/latest/download/Knife-Angle.apk)** · Android 8.0+ · [усі версії](https://github.com/vlgook/knife-angle/releases)
 
 ![Кут збігся з ціллю](docs/target.png)
@@ -22,7 +24,7 @@
 2. **Виміряй.** Закріпи ніж, опусти камінь на лезо. Постав те саме ребро на стрижень, екраном у той самий бік. Стрижень має йти до леза під прямим кутом.
 3. **Виставляй.** Рухай напрямну по стійці, доки не почуєш сигнал. Він лунає в межах ±0,5° від цілі.
 
-Поставив камінь іншої товщини або зсунув точилку – повтори все з першого кроку.
+Зсунув точилку – повтори все з першого кроку. Для каменя іншої товщини є [поправка](#інший-камінь).
 
 ## Ножі
 
@@ -53,6 +55,18 @@
 
 ![Порівняння сторін](docs/sides.png)
 
+## Інший камінь
+
+Значок каменя вгорі. Впиши товщину старого й нового каменя, і застосунок скаже, на скільки міліметрів посунути напрямну, щоб кут лишився. Розрахунок для точилок, де напрямна рухається по вертикальній стійці. Після цього перевір кут телефоном.
+
+## Голос
+
+Вмикається значком динаміка вгорі. Каже «вище на 2 градуси» і «кут виставлено», доки ти крутиш напрямну і не бачиш екрана. Говорить системний синтезатор телефона, лише голосом, який працює без інтернету.
+
+## Журнал
+
+Вибери свій ніж, зафіксуй кут і натисни «Заточено». Дата й кут останньої заточки стоятимуть під назвою у списку.
+
 ## Як рахує
 
 Кут на сторону = |нахил стрижня − нахил площадки|. Постійна похибка акселерометра входить в обидва виміри й майже повністю віднімається. Повний кут: сума двох сторін, а доки виміряно одну, вона подвоюється. Якщо лезо звужується клином від самого обуха, справжній повний кут менший на кут цього клина.
@@ -64,11 +78,17 @@
 - **Інтернет і встановлення застосунків:** лише для оновлень. Під час запуску застосунок дізнається номер останнього релізу на GitHub і, якщо є новіший, пропонує поставити.
 - **Вібрація:** для сигналу.
 
-Застосунок нічого не збирає і не надсилає. Свої ножі зберігаються в телефоні; якщо ввімкнено резервне копіювання Android, вони потрапляють і в нього.
+## Приватність
+
+Застосунок не збирає і не передає персональних даних. У ньому немає реклами, аналітики, облікових записів і доступу до місцезнаходження, контактів чи файлів. Ножі, кути й дати заточок зберігаються в телефоні; якщо ввімкнено резервне копіювання Android, вони потрапляють у твою копію.
+
+Єдине з'єднання – із GitHub, щоб дізнатися про нову версію і завантажити її. GitHub при цьому бачить IP-адресу, як і будь-який сайт.
 
 ## English
 
 Turns an Android phone into an angle gauge for guided-rod knife sharpeners that have no scale. The interface is in Ukrainian and English.
+
+**No personal data is collected.** No ads, accounts or analytics. The source is open, so you can check.
 
 **[Download the APK](https://github.com/vlgook/knife-angle/releases/latest/download/Knife-Angle.apk)** · Android 8.0+
 
@@ -93,7 +113,9 @@ The list, the scale and the target show the angle per side. Your own knives can 
 
 **Capture** stores the measured angle. Save it as one of up to five knives of your own, or compare both sides of the blade. The in-app help explains how to find the factory angle with a marker.
 
-The angle per side is the difference between the rod and table tilt, so a constant sensor error mostly cancels out. The internet is used only to check GitHub for a newer version. Nothing is collected.
+**Different stone:** enter the thickness of the old and the new stone to see how many millimetres to move the guide on a vertical post. **Voice:** hints such as “up 2 degrees” while you turn the guide, spoken by the phone's own offline voice. **Log:** the date and angle of the last sharpening are kept with each knife of your own.
+
+The angle per side is the difference between the rod and table tilt, so a constant sensor error mostly cancels out. The only connection is to GitHub, to check for a newer version and download it; GitHub sees your IP address, as any website does. Knives, angles and dates stay on the phone and in your own Android backup if it is on.
 
 ---
 

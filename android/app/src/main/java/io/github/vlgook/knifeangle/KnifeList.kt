@@ -1,5 +1,6 @@
 package io.github.vlgook.knifeangle
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import java.util.Date
 
 @Composable
 private fun title(k: Knife) = if (k.own) k.name else stringResource(k.title)
@@ -137,7 +140,13 @@ private fun KnifeRow(k: Knife, selected: Boolean, onChoose: () -> Unit, onEdit: 
             .padding(start = 24.dp, end = if (k.own) 8.dp else 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title(k), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f)) {
+            Text(title(k), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (k.doneAt > 0) Text(
+                stringResource(R.string.done_line, DateFormat.getDateFormat(LocalContext.current).format(Date(k.doneAt)), deg(k.doneAngle)),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(short(k.angle), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
         if (k.own) IconButton(onEdit, Modifier.padding(start = 4.dp)) {
             Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.own_edit, k.name))

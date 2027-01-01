@@ -29,6 +29,8 @@ class Meter(context: Context) : SensorEventListener {
 
     private val level = Level()
     private val signal = TargetSignal()
+    private val guide = VoiceGuide()
+    val speaker = Speaker(context)
 
     val hasSensor = accel != null
 
@@ -54,6 +56,15 @@ class Meter(context: Context) : SensorEventListener {
         private set
     var vibration by mutableStateOf(prefs.getBoolean("vibration", true))
         private set
+
+    var voice by mutableStateOf(prefs.getBoolean("voice", false))
+        private set
+
+    /** Товщина каменя, який зараз на стрижні, мм; 0 – ще не вказано. */
+    var stone by mutableDoubleStateOf(prefs.getFloat("stone", 0f).toDouble())
+        private set
+
+    fun saveStone(mm: Double) { stone = mm; prefs.edit().putFloat("stone", mm.toFloat()).apply() }
 
     /** Йде фіксація кута, і вже зафіксований кут, про який питаємо, що з ним робити. */
     var capturing by mutableStateOf(false)
@@ -103,6 +114,7 @@ class Meter(context: Context) : SensorEventListener {
 
     fun start() {
         forgetOld()
+        if (voice) speaker.start()
         level.clear()
         accel?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
         // канал будильника: сигнал чути, навіть коли гучність медіа на нулі або телефон без звуку
@@ -115,6 +127,7 @@ class Meter(context: Context) : SensorEventListener {
         capturing = false
         tone?.release()
         tone = null
+        speaker.stop()
     }
 
     /** Натискання кнопки хитає телефон, тому відлік береться після паузи, коли він завмер. */
@@ -160,10 +173,19 @@ class Meter(context: Context) : SensorEventListener {
     /** Додати свій ніж або змінити наявний з номером [id]; він одразу стає вибраним. */
     fun saveOwn(id: String?, name: String, angle: Double) {
         if (id == null && ownKnives.size >= OWN_KNIVES_MAX) return
-        val k = Knife(id ?: "own${System.currentTimeMillis()}", angle, name = name)
-        ownKnives = if (id == null) ownKnives + k else ownKnives.map { if (it.id == id) k else it }
+        val old = ownKnives.find { it.id == id }
+        val k = old?.copy(angle = angle, name = name) ?: Knife("own${System.currentTimeMillis()}", angle, name = name)
+        ownKnives = if (old == null) ownKnives + k else ownKnives.map { if (it.id == id) k else it }
         saveOwnKnives(prefs, ownKnives)
         choose(k)
+    }
+
+    /** Записати заточку вибраного свого ножа: сьогодні, під кутом [angle]. */
+    fun recordSharpening(angle: Double) {
+        val k = knife?.takeIf { it.own }?.copy(doneAt = System.currentTimeMillis(), doneAngle = angle) ?: return
+        ownKnives = ownKnives.map { if (it.id == k.id) k else it }
+        saveOwnKnives(prefs, ownKnives)
+        knife = k
     }
 
     /** Ціль лишається, але вже як «Свій кут». */
@@ -175,12 +197,19 @@ class Meter(context: Context) : SensorEventListener {
 
     private fun saveTarget() {
         signal.rearm()
+        guide.reset()
         prefs.edit().putFloat("target", target.toFloat()).putString("knife", knife?.id ?: "").apply()
     }
 
     // увімкнення одразу дає зразок сигналу
     fun toggleSound() { sound = !sound; if (sound) playTone(); prefs.edit().putBoolean("sound", sound).apply() }
     fun toggleVibration() { vibration = !vibration; if (vibration) vibrate(SystemClock.elapsedRealtime()); prefs.edit().putBoolean("vibration", vibration).apply() }
+
+    fun toggleVoice() {
+        voice = !voice
+        prefs.edit().putBoolean("voice", voice).apply()
+        if (voice) { guide.reset(); speaker.start(); speaker.sayOn() } else speaker.stop()
+    }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
@@ -196,7 +225,9 @@ class Meter(context: Context) : SensorEventListener {
                 tableAt = System.currentTimeMillis()
                 prefs.edit().putFloat("table", v.toFloat()).putLong("tableAt", tableAt).putInt("tableEdge", tableEdge).apply()
                 signal.rearm()
+                guide.reset()
                 beep(now)
+                if (voice) speaker.sayZero()
             } else return
         }
         // крок 0,05°, щоб не перемальовувати екран через непомітні зміни
@@ -213,7 +244,10 @@ class Meter(context: Context) : SensorEventListener {
             }
             return
         }
-        if (!reversed && signal.update(now, edgeAngle(v, z), target)) beep(now)
+        if (reversed) return
+        val a = edgeAngle(v, z)
+        if (signal.update(now, a, target)) beep(now)
+        if (voice && captured == null && level.edge != 0) guide.update(now, a, target, level.settled)?.let { speaker.sayShift(it) }
     }
 
     private fun beep(now: Long) {

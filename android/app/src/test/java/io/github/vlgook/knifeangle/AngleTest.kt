@@ -137,4 +137,35 @@ class AngleTest {
         assertFalse(isFresh(100 * h, 99 * h))  // годинник перевели назад
         assertFalse(isFresh(0, 100 * h))       // час не записано: дані зі старої версії
     }
+
+    @Test fun stoneThickness() {
+        assertEquals(2.0, guideShift(5.0, 7.0, 0.0), 1e-9)
+        assertEquals(2.07, guideShift(5.0, 7.0, 15.0), 0.01)
+        assertEquals(-2.07, guideShift(7.0, 5.0, 15.0), 0.01)
+        // перевірка геометрією: напрямна на відстані 200 мм, стрижень на 30 мм камінь + тримач
+        val a = Math.toRadians(14.0)
+        fun guideHeight(offset: Double) = (200 * sin(a) + offset) / cos(a)
+        assertEquals(guideHeight(13.0) - guideHeight(10.0), guideShift(10.0, 13.0, 14.0), 1e-9)
+        assertEquals(6.5, parseMm(" 6,5 ")!!, 0.0)
+        for (bad in listOf("", "0", "-3", "61", "abc", "NaN")) assertEquals(bad, null, parseMm(bad))
+    }
+
+    @Test fun voiceSpeaksOnlyAboutChanges() {
+        val v = VoiceGuide()
+        assertEquals(null, v.update(0, 0.3, 17.5, true))        // ще на площадці
+        assertEquals(null, v.update(100, 15.0, 17.5, false))    // кут ще повзе
+        assertEquals(2.5, v.update(200, 15.0, 17.5, true)!!, 1e-9)
+        assertEquals(null, v.update(1000, 16.5, 17.5, true))    // не частіше ніж раз на 2,5 с
+        assertEquals(1.0, v.update(3000, 16.5, 17.5, true)!!, 1e-9)
+        assertEquals(null, v.update(9000, 16.6, 17.5, true))    // майже те саме
+        assertEquals(0.0, v.update(9500, 17.3, 17.5, true)!!, 0.0)
+        assertEquals(null, v.update(20000, 17.5, 17.5, true))   // уже сказано
+        assertEquals(null, v.update(30000, 18.2, 17.5, true))   // тремтіння на межі
+        assertEquals(-2.5, v.update(40000, 20.0, 17.5, true)!!, 1e-9)
+        assertEquals(null, v.update(50000, 60.0, 17.5, true))   // телефон узяли в руки
+    }
+
+    @Test fun halves() {
+        assertEquals(1, halfDegrees(0.6)); assertEquals(5, halfDegrees(-2.4)); assertEquals(6, halfDegrees(2.8))
+    }
 }

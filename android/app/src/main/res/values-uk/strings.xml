@@ -96,4 +96,42 @@
     <string name="knife_craft">Сікач, для дерева, шкіри</string>
     <string name="knife_frozen">Для замороженого</string>
     <string name="own_delete_sure">Точно видалити?</string>
+    <string name="signals">Сигнали</string>
+    <string name="voice">Голос</string>
+    <string name="voice_about">Голос підказує, на скільки підняти чи опустити стрижень. Працює без інтернету.</string>
+    <string name="voice_missing">У телефоні немає українського голосу для роботи без інтернету. Встанови його в налаштуваннях Android: «Синтез мовлення».</string>
+    <string name="voice_on">Голосові підказки увімкнено</string>
+    <string name="voice_zero">Обнулено</string>
+    <string name="voice_ok">Кут виставлено</string>
+    <string name="voice_up">Вище на %1$s</string>
+    <string name="voice_down">Нижче на %1$s</string>
+    <string name="voice_half">пів градуса</string>
+    <string name="voice_one_and_half">півтора градуса</string>
+    <string name="stone">Інший камінь</string>
+    <string name="stone_old">Старий камінь</string>
+    <string name="stone_new">Новий камінь</string>
+    <string name="mm">мм</string>
+    <string name="stone_hint">Виміряй товщину обох каменів разом з основою, якщо вона є.</string>
+    <string name="stone_same">Напрямну не чіпай</string>
+    <string name="stone_up">Підніми напрямну на %1$s мм</string>
+    <string name="stone_down">Опусти напрямну на %1$s мм</string>
+    <string name="stone_check">Щоб кут лишився той самий. Потім перевір телефоном.</string>
+    <string name="cap_record">Заточено: %1$s</string>
+    <string name="done_line">заточено %1$s, %2$s</string>
+    <string name="help_more_title">Камінь, голос і журнал</string>
+    <string name="help_more">Інший камінь: значок каменя вгорі. Впиши товщину старого й нового, і застосунок скаже, на скільки посунути напрямну по вертикальній стійці.\n\nГолос: значок динаміка вгорі. Підказує «вище на 2 градуси», доки ти крутиш напрямну і не бачиш екрана.\n\nЖурнал: вибери свій ніж, зафіксуй кут і натисни «Заточено». Дата й кут стоятимуть під назвою у списку ножів.</string>
+    <string name="help_privacy_title">Твої дані лишаються в тебе</string>
+    <string name="help_privacy">Застосунок не збирає жодних персональних даних. Немає реклами, реєстрації, аналітики. Ножі, кути й дати заточок зберігаються лише в телефоні та в твоїй резервній копії Android, якщо її ввімкнено.\n\nІнтернет потрібен для одного: дізнатися на GitHub, чи є нова версія, і завантажити її.</string>
+    <plurals name="voice_whole">
+        <item quantity="one">%1$d градус</item>
+        <item quantity="few">%1$d градуси</item>
+        <item quantity="many">%1$d градусів</item>
+        <item quantity="other">%1$d градуса</item>
+    </plurals>
+    <plurals name="voice_and_half">
+        <item quantity="one">%1$d з половиною градус</item>
+        <item quantity="few">%1$d з половиною градуси</item>
+        <item quantity="many">%1$d з половиною градусів</item>
+        <item quantity="other">%1$d з половиною градуса</item>
+    </plurals>
 </resources>

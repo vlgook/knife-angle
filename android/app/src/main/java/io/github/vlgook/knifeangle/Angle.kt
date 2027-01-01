@@ -130,3 +130,47 @@ fun parseAngle(text: String): Double? {
 
 /** Обнулення й перша сторона дійсні 12 годин: далі точилку могли переставити, а ніж узяти інший. */
 fun isFresh(at: Long, now: Long): Boolean = now - at in 0..12 * 3600_000L
+
+/** Товщина каменя в міліметрах, яку ввів користувач, або null. */
+fun parseMm(text: String): Double? =
+    text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it in 0.1..60.0 }
+
+/**
+ * На скільки міліметрів посунути напрямну по стійці після заміни каменя (плюс – вгору), щоб кут лишився.
+ *
+ * Робоча поверхня каменя паралельна стрижню. Новий камінь товщий на d, отже й стрижень біля леза має
+ * стояти на d далі від кромки, упоперек себе. По вертикальній стійці це d / cos(нахилу стрижня).
+ * Нахил беремо рівним цілі: площадка додає чи віднімає 5–7°, а це менше ніж 0,1 мм на міліметр різниці.
+ */
+fun guideShift(oldMm: Double, newMm: Double, angle: Double): Double =
+    (newMm - oldMm) / kotlin.math.cos(angle * PI / 180.0)
+
+/**
+ * Коли й що казати вголос. Повертає різницю до цілі (плюс – підняти, 0 – кут виставлено) або null, якщо мовчати.
+ * Говорить лише про зміни: телефон, покладений на стіл, не повторює те саме.
+ */
+class VoiceGuide(private val pauseMs: Long = 2500) {
+    private var last: Double? = null
+    private var lastAt = Long.MIN_VALUE / 2
+
+    fun reset() { last = null }
+
+    fun update(tMs: Long, angle: Double, target: Double, settled: Boolean): Double? {
+        val d = target - angle
+        // менше 2° – телефон ще на площадці; понад 25° від цілі – його взяли в руки
+        if (!settled || angle < 2 || abs(d) > 25) return null
+        val ok = abs(d) <= TOLERANCE
+        val l = last
+        if (ok) { if (l == 0.0) return null } else {
+            if (tMs - lastAt < pauseMs) return null
+            if (l == 0.0 && abs(d) <= TOLERANCE + 0.3) return null
+            if (l != null && l != 0.0 && abs(d - l) < 0.4) return null
+        }
+        last = if (ok) 0.0 else d
+        lastAt = tMs
+        return last
+    }
+}
+
+/** Різниця в половинах градуса для голосу, щонайменше одна. */
+fun halfDegrees(d: Double): Int = (abs(d) * 2).roundToInt().coerceAtLeast(1)

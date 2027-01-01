@@ -26,7 +26,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -50,8 +49,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -68,10 +65,11 @@ import kotlin.math.sin
 private const val FAN = 45f
 
 @Composable
-internal fun deg(v: Double): String {
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
-    return String.format(locale, "%.1f°", v)
-}
+internal fun number(v: Double): String =
+    String.format(LocalConfiguration.current.locales[0] ?: Locale.getDefault(), "%.1f", v)
+
+@Composable
+internal fun deg(v: Double): String = "${number(v)}°"
 
 @Composable
 fun MeterScreen(m: Meter) {
@@ -168,21 +166,21 @@ private fun Fan(angle: Double?, target: Double, hit: Boolean, modifier: Modifier
 
 @Composable
 private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
+    var signals by rememberSaveable { mutableStateOf(false) }
+    var stone by rememberSaveable { mutableStateOf(false) }
+    if (signals) SignalsDialog(m) { signals = false }
+    if (stone) StoneDialog(m) { stone = false }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.app_name),
                 Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1,
             )
-            // TalkBack читає «увімкнено»/«вимкнено»: назва кнопки однакова в обох станах
-            val on = stringResource(R.string.state_on)
-            val off = stringResource(R.string.state_off)
-            FilledTonalIconToggleButton(m.sound, { m.toggleSound() }, Modifier.semantics { stateDescription = if (m.sound) on else off }) {
-                Icon(painterResource(if (m.sound) R.drawable.ic_sound else R.drawable.ic_sound_off), stringResource(R.string.sound))
+            val loud = m.sound || m.vibration || m.voice
+            IconButton({ signals = true }) {
+                Icon(painterResource(if (loud) R.drawable.ic_sound else R.drawable.ic_sound_off), stringResource(R.string.signals))
             }
-            FilledTonalIconToggleButton(m.vibration, { m.toggleVibration() }, Modifier.semantics { stateDescription = if (m.vibration) on else off }) {
-                Icon(painterResource(R.drawable.ic_vibration), stringResource(R.string.vibration))
-            }
+            IconButton({ stone = true }) { Icon(painterResource(R.drawable.ic_stone), stringResource(R.string.stone)) }
             IconButton(onHelp) { Icon(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
         }
 
