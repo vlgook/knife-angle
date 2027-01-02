@@ -23,5 +23,5 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
-      - name: Unit tests
-        run: gradle -p android testDebugUnitTest --no-daemon --stacktrace
+      - name: Unit tests and release build
+        run: gradle -p android testDebugUnitTest assembleRelease --no-daemon --stacktrace
