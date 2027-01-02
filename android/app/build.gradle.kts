@@ -20,7 +20,7 @@ val appVersionCode = appVersion.split(".").map { it.toInt() }.let { p ->
 
 android {
     namespace = "io.github.vlgook.knifeangle"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "io.github.vlgook.knifeangle"
