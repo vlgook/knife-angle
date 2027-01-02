@@ -44,7 +44,7 @@ jobs:
             trap 'rm -f "$KNIFE_KEY_FILE"' EXIT
           fi
           export KNIFE_VERSION_NAME="$(tr -d ' \n' < android/VERSION)"
-          gradle -p android testReleaseUnitTest assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
+          gradle -p android testDebugUnitTest assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
           cp android/app/build/outputs/apk/release/app-release.apk Knife-Angle.apk
           BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
           IFS=. read -r A B C <<< "$(tr -d ' \n' < android/VERSION)"
