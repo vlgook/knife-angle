@@ -4,8 +4,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Підпис релізу: ключ android/release.p12, пароль – із секрету KNIFE_KEY_PASS у GitHub Actions
-val keyFile = rootProject.file("release.p12")
+// Підпис релізу: ключ із секрету KNIFE_KEYSTORE_B64 (через KNIFE_KEY_FILE) або локальний android/release.p12,
+// пароль – із секрету KNIFE_KEY_PASS у GitHub Actions
+val keyFile = System.getenv("KNIFE_KEY_FILE")?.takeIf { it.isNotBlank() }?.let(::file) ?: rootProject.file("release.p12")
 val keyPass: String? = System.getenv("KNIFE_KEY_PASS")
 
 // versionCode з android/VERSION: 2.7.2 → 20702. Він росте разом з версією і не залежить від лічильника

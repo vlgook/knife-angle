@@ -28,15 +28,21 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
-      # Ключ підпису android/release.p12 зашифровано паролем із секрету KNIFE_KEY_PASS.
+      # Ключ підпису зберігається в секреті KNIFE_KEYSTORE_B64 (base64 PKCS#12), пароль – у KNIFE_KEY_PASS.
       # Без ключа чи секрету збирається лише перевірочний APK з тимчасовим ключем, реліз не публікується.
       - name: Test and build
         id: apk
         env:
           KNIFE_KEY_PASS: ${{ secrets.KNIFE_KEY_PASS }}
+          KNIFE_KEYSTORE_B64: ${{ secrets.KNIFE_KEYSTORE_B64 }}
         # versionCode Gradle рахує з android/VERSION (1.6.1 → 10601), тут він лише перевіряється
         run: |
           set -o pipefail
+          if [ -n "$KNIFE_KEYSTORE_B64" ]; then
+            export KNIFE_KEY_FILE="$RUNNER_TEMP/release.p12"
+            printf '%s' "$KNIFE_KEYSTORE_B64" | base64 -d > "$KNIFE_KEY_FILE"
+            trap 'rm -f "$KNIFE_KEY_FILE"' EXIT
+          fi
           export KNIFE_VERSION_NAME="$(tr -d ' \n' < android/VERSION)"
           gradle -p android testReleaseUnitTest assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log
           cp android/app/build/outputs/apk/release/app-release.apk Knife-Angle.apk
