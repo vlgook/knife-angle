@@ -277,7 +277,9 @@ internal fun TableLine(m: Meter) {
     }
     val text = if (table != null) {
         val time = DateFormat.getTimeFormat(LocalContext.current).format(Date(m.tableAt))
-        stringResource(R.string.table_line, deg(abs(table)), time)
+        // поруч із ціллю місця мало, час обнулення стоїть на головному екрані
+        if (m.measuring) stringResource(R.string.table_short, deg(abs(table)))
+        else stringResource(R.string.table_line, deg(abs(table)), time)
     } else if (tilt != null && m.measuring) stringResource(R.string.tilt_line, deg(abs(tilt)))
     else return
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

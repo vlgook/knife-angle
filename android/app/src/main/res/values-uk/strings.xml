@@ -174,4 +174,5 @@
     <string name="home_none">Записів ще немає</string>
     <string name="measure">Міряти</string>
     <string name="home_hint">Постав телефон довгим ребром на площадку, і вимірювання відкриється само.</string>
+    <string name="table_short">Площадка %1$s</string>
 </resources>
