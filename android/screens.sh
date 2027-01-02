@@ -59,7 +59,12 @@ need 6i-saved "повний 18,0°" "Одна фаска: повний кут п
 tap "Зафіксувати" 6i-saved; sleep 3; shot 6i-record; need 6i-record "Заточено: Santoku" "Немає запису заточки"
 tap "Заточено: Santoku" 6i-record; sleep 1
 tap "Santoku" 6i-saved; sleep 1; shot 6j-list; need 6j-list "заточено" "Дата заточки не з’явилася у списку"
- adb shell input swipe 1200 850 1200 250 800; sleep 1; shot 6j-list-end; adb shell input swipe 1200 300 1200 900 800; sleep 1; tap "Змінити" 6j-list; sleep 1; shot 6k-edit
+ adb shell input swipe 1200 850 1200 250 800; sleep 1; shot 6j-list-end; adb shell input swipe 1200 300 1200 900 800; sleep 1; 
+# файл: зберегти ножі через системне вікно
+tap "Файл ножів" 6j-list; sleep 1; shot 6u-file; tap "Зберегти у файл" 6u-file; sleep 5; shot 6u-save
+tap "android:id/button1" 6u-save; sleep 4; shot 6u-saved; need 6u-saved "Збережено ножів: 1" "Ножі не збереглися у файл"
+tap "Готово" 6u-saved; sleep 1; tap "Santoku" 6i-saved; sleep 1
+tap "Змінити" 6j-list; sleep 1; shot 6k-edit; need 6k-edit "Прибрати запис" "У картці немає історії заточок"
 tap "Видалити" 6k-edit; sleep 1; shot 6k-sure; need 6k-sure "Точно видалити" "Видалення без підтвердження"
 tap "Точно видалити" 6k-sure; sleep 1; shot 6l-deleted
 # фіксація: сторона 1 = 20°, сторона 2 = 18,5°, зберегти як ніж
@@ -69,7 +74,7 @@ adb shell cmd uimode night yes; sleep 3; shot 6m-captured-dark; need 6m-captured
 adb shell cmd uimode night no; sleep 3
 tap "Це сторона 1" 6m-captured; sleep 1; shot 6n-side1
 tilt 12.5; tap "Зафіксувати" 6n-side1; sleep 3; shot 6o-compare
-tap "Зберегти як ніж" 6o-compare; sleep 1; shot 6p-save; adb shell input keyevent BACK; sleep 1; shot 6q-after
+tap "Зберегти як ніж" 6o-compare; sleep 1; shot 6p-save; need 6p-save "Сторона 2" "Різні сторони не підставилися в картку"; adb shell input keyevent BACK; sleep 1; shot 6q-after
 tap "Забути сторону" 6q-after; tilt 14
 # інший камінь: 5 → 7 мм при цілі 18° = 2,1 мм угору
 tap "Інший камінь" 6q-after; sleep 1; shot 6r-stone
@@ -88,10 +93,18 @@ tap "Сигнали" 6s-main; sleep 1; shot 6t-signals; tap "±2°" 6t-signals; 
 need 6t-wide "Кут виставлено" "Допуск ±2° не діє"
 tilt 7; tilt 8; tilt 9; shot 6t-pacing
 tap "Сигнали" 6s-main; sleep 1; tap "±0,5°" 6t-signals; tap "Парктронік" 6t-signals; sleep 1; tap "Готово" 6t-chosen; tilt 14
+# видалений ніж повертається з файлу; далі даємо йому різні кути сторін: 18° і 23°
+tap "Свій кут" 6s-main; sleep 1; shot 6v-list; tap "Файл ножів" 6v-list; sleep 1; shot 6v-file; tap "Завантажити" 6v-file; sleep 5; shot 6v-open
+tap "nozhi-" 6v-open; sleep 4; shot 6v-loaded; need 6v-loaded "Додано ножів: 1" "Ножі не завантажилися з файлу"
+tap "Готово" 6v-loaded; sleep 1; tap "Свій кут" 6s-main; sleep 1; shot 6v-list2; need 6v-list2 "Santoku" "Ножа з файлу немає у списку"
+tap "Змінити" 6v-list2; sleep 1; shot 6w-edit; tap "Різні кути" 6w-edit; sleep 1; shot 6w-uneven
+tap "Сторона 2" 6w-uneven; sleep 2; adb shell input keyevent MOVE_END DEL DEL DEL DEL; adb shell input text 23; sleep 1; shot 6w-typed
+tap '"Зберегти"' 6w-typed; sleep 2; shot 6w-side1; need 6w-side1 "повний 41,0°" "Різні кути: неправильний повний кут"
+tap "Сторона 1" 6w-side1; sleep 1; shot 6w-side2; need 6w-side2 "23,0°" "Ціль не перейшла на другу сторону"
 adb shell wm size 1159x2576; adb shell wm density 474; sleep 3; shot 6c-his-screen
 # вузький екран 640×360 dp, потім ще й збільшений шрифт
 adb shell wm size 1080x1920; adb shell wm density 480; sleep 3; shot 6d-small
-tap "Свій кут" 6d-small; sleep 1; shot 6d-small-list; adb shell input keyevent BACK
+tap "Santoku" 6d-small; sleep 1; shot 6d-small-list; tap "Змінити" 6d-small-list; sleep 1; shot 6d-small-edit; adb shell input keyevent BACK
 adb shell settings put system font_scale 1.3; sleep 3; shot 6e-small-bigfont; tap "Сигнали" 6e-small-bigfont; sleep 1; shot 6e-small-signals; adb shell input keyevent BACK; adb shell settings put system font_scale 1.0
 adb shell wm size reset; adb shell wm density reset; sleep 3
 adb shell cmd uimode night yes; sleep 3; shot 7-dark

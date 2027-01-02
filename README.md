@@ -43,7 +43,7 @@
 
 Для лез з однією фаскою (янагіба, деба) познач у своєму ножі «Одна фаска»: повний кут не подвоюватиметься.
 
-Якщо виробник вказав інший кут, бери його. До списку можна додати до п'яти своїх ножів, від 7,5° до 40° на сторону.
+Якщо виробник вказав інший кут, бери його. До списку можна додати до 30 своїх ножів, від 7,5° до 40° на сторону. Якщо сторони заточено по-різному, познач «Різні кути» і впиши обидва: після першої сторони ціль сама перейде на другу.
 
 ![Список ножів](docs/knives.png)
 
@@ -67,7 +67,11 @@
 
 ## Журнал
 
-Вибери свій ніж, зафіксуй кут і натисни «Заточено». Дата й кут останньої заточки стоятимуть під назвою у списку.
+Вибери свій ніж, зафіксуй кут і натисни «Заточено». Остання заточка стоїть під назвою у списку, решта – у картці ножа, за олівцем. Там же місце для нотатки: сталь, камені, зернистість. Помилковий запис можна прибрати.
+
+## Файл
+
+Значок дискети у списку ножів. Зберігає свої ножі, нотатки й заточки у файл, звідки їх можна завантажити на іншому телефоні. Своїх ножів завантаження не затирає: нові додаються, наявні лише отримують заточки, яких бракувало.
 
 ## Як рахує
 
@@ -113,9 +117,9 @@ Turns an Android phone into an angle gauge for guided-rod knife sharpeners that 
 
 The list, the scale and the target show the angle per side. Your own knives can have any angle from 7.5° to 40° per side.
 
-**Capture** stores the measured angle. Save it as one of up to five knives of your own, or compare both sides of the blade. The in-app help explains how to find the factory angle with a marker.
+**Capture** stores the measured angle. Save it as one of up to 30 knives of your own, or compare both sides of the blade. The in-app help explains how to find the factory angle with a marker.
 
-**Different stone:** enter the thickness of the old and the new stone to see how many millimetres to move the guide on a vertical post. **Voice:** hints such as “up 2 degrees” while you turn the guide, spoken by the phone's own offline voice. **Parking sensor:** beeps that get faster near the target. **Single bevel:** mark a yanagiba or a deba, and its inclusive angle is not doubled. **Log:** the date and angle of the last sharpening are kept with each knife of your own.
+**Different stone:** enter the thickness of the old and the new stone to see how many millimetres to move the guide on a vertical post. **Voice:** hints such as “up 2 degrees” while you turn the guide, spoken by the phone's own offline voice. **Parking sensor:** beeps that get faster near the target. **Single bevel:** mark a yanagiba or a deba, and its inclusive angle is not doubled. **Log:** dates and angles of sharpenings are kept with each knife of your own, along with a note. **Different angles:** a knife can have its own target for each side. **File:** save your knives to a file to move them to another phone or share them; loading a file never overwrites anything.
 
 The angle per side is the difference between the rod and table tilt, so a constant sensor error mostly cancels out. The only connection is to GitHub, to check for a newer version and download it; GitHub sees your IP address, as any website does. Knives, angles and dates stay on the phone and in your own Android backup if it is on.
 

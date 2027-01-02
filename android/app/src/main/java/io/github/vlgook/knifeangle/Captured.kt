@@ -33,9 +33,11 @@ import kotlin.math.abs
 fun CapturedDialog(m: Meter, v: Double) {
     var saving by rememberSaveable { mutableStateOf(false) }
     val first = if (m.single) null else m.side1
-    val record = { m.recordSharpening(m.perSide(v)); m.rememberSide(null); m.closeCaptured() }
+    val record = { m.recordSharpening(v); m.rememberSide(null); m.closeCaptured() }
     if (saving) {
-        KnifeEditor(m, null, m.perSide(v)) { saving = false; m.closeCaptured() }
+        // дві помітно різні сторони зберігаємо як різні кути, інакше – їхнє середнє
+        val even = first == null || within(first - v, TOLERANCE)
+        KnifeEditor(m, null, if (even) ((first ?: v) + v) / 2 else first ?: v, if (even) 0.0 else v) { saving = false; m.closeCaptured() }
         return
     }
     Dialog({ m.closeCaptured() }, DialogProperties(usePlatformDefaultWidth = false)) {
@@ -46,7 +48,11 @@ fun CapturedDialog(m: Meter, v: Double) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (first == null) {
                     Text(stringResource(R.string.cap_title, deg(v)), style = MaterialTheme.typography.titleLarge)
-                    Text(if (m.single) stringResource(R.string.cap_single) else stringResource(R.string.cap_text, deg(v * 2)), style = MaterialTheme.typography.bodyMedium)
+                    Text(when {
+                        m.single -> stringResource(R.string.cap_single)
+                        m.knife?.uneven == true -> stringResource(R.string.cap_uneven)
+                        else -> stringResource(R.string.cap_text, deg(m.full(v)))
+                    }, style = MaterialTheme.typography.bodyMedium)
                 } else {
                     Text(stringResource(R.string.cmp_title, deg(abs(first - v))), style = MaterialTheme.typography.titleLarge)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -54,9 +60,15 @@ fun CapturedDialog(m: Meter, v: Double) {
                         Value(R.string.cmp_side2, v)
                         Value(R.string.cmp_full, first + v)
                     }
+                    // у ножа з різними сторонами другу звіряємо з її власною ціллю, а не з першою
+                    val uneven = m.knife?.takeIf { it.uneven }
+                    val goal = uneven?.angle2 ?: first
                     Text(
-                        if (within(first - v, TOLERANCE)) stringResource(R.string.cmp_same)
-                        else stringResource(if (v < first) R.string.cmp_up else R.string.cmp_down, deg(abs(first - v))),
+                        when {
+                            within(goal - v, TOLERANCE) -> stringResource(if (uneven != null) R.string.cmp_goal else R.string.cmp_same)
+                            uneven != null -> stringResource(if (v < goal) R.string.cmp_goal_up else R.string.cmp_goal_down, deg(goal), deg(abs(goal - v)))
+                            else -> stringResource(if (v < goal) R.string.cmp_up else R.string.cmp_down, deg(abs(goal - v)))
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }

@@ -52,7 +52,7 @@
     <string name="help_square_title">3. Measure opposite the post</string>
     <string name="help_square">View from above. The rod must meet the blade at a right angle. Swing it aside and the phone shows less, although nobody has touched the guide.</string>
     <string name="help_edge_title">Per side and inclusive angle</string>
-    <string name="help_edge">The phone measures one side of the blade, 20° in the picture. The inclusive angle is twice that, 40°, when both sides are sharpened equally. The knife list, the target and the scale all show the angle per side. You can add up to five knives of your own.\n\nA yanagiba, a deba or a chisel has one bevel. Mark your knife as Single bevel and the inclusive angle is not doubled.</string>
+    <string name="help_edge">The phone measures one side of the blade, 20° in the picture. The inclusive angle is twice that, 40°, when both sides are sharpened equally. The knife list, the target and the scale all show the angle per side. You can add up to 30 knives of your own.\n\nA yanagiba, a deba or a chisel has one bevel. Mark your knife as Single bevel and the inclusive angle is not doubled.\n\nIf the sides are ground differently, mark Different angles and enter both. After This is side 1 the target moves to side 2 by itself.</string>
     <string name="knife_list">Knife and angle per side</string>
     <string name="knife_custom">Custom angle</string>
     <string name="own_add">Add your own</string>
@@ -80,7 +80,7 @@
     <string name="cmp_down">To match, lower the rod by %1$s.</string>
     <string name="cmp_done">Done</string>
     <string name="cmp_again">Measure side 2 again</string>
-    <string name="own_limit">The list already has 5 knives of your own. Delete one to save this.</string>
+    <string name="own_limit">The list already has 30 knives of your own. Delete one to save this.</string>
     <string name="pic_higher">raise</string>
     <string name="pic_lower">lower</string>
     <string name="help_marker_title">How to find the factory angle</string>
@@ -119,7 +119,7 @@
     <string name="cap_record">Sharpened: %1$s</string>
     <string name="done_line">sharpened %1$s, %2$s</string>
     <string name="help_more_title">Signals, stone and log</string>
-    <string name="help_more">Signals: the speaker icon at the top. Sound, vibration, voice and the parking sensor, which beeps faster near the target. The tolerance is there too: ±0.5°, ±1° or ±2°.\n\nDifferent stone: the stone icon next to it. Enter the thickness of the old and the new stone to see how far to move the guide on a vertical post.\n\nThe voice says “up 2 degrees” while you turn the guide and cannot see the screen.\n\nLog: pick a knife of your own, capture the angle and tap Sharpened. The date and the angle appear under its name in the knife list.</string>
+    <string name="help_more">Signals: the speaker icon at the top. Sound, vibration, voice and the parking sensor, which beeps faster near the target. The tolerance is there too: ±0.5°, ±1° or ±2°.\n\nDifferent stone: the stone icon next to it. Enter the thickness of the old and the new stone to see how far to move the guide on a vertical post.\n\nThe voice says “up 2 degrees” while you turn the guide and cannot see the screen.\n\nLog: pick a knife of your own, capture the angle and tap Sharpened. The last sharpening appears under its name in the list, the rest are in the knife card behind the pencil. There is room for a note too.\n\nFile: the disk icon in the knife list. It saves knives and sharpenings, to move them to another phone or share them.</string>
     <string name="help_privacy_title">Your data stays with you</string>
     <string name="help_privacy">The app collects no personal data. No ads, no accounts, no analytics. Knives, angles and sharpening dates stay on the phone, and in your own Android backup if it is on.\n\nThe internet is used for one thing: to ask GitHub whether there is a new version and download it.</string>
     <plurals name="voice_whole">
@@ -134,4 +134,23 @@
     <string name="tolerance">Tolerance</string>
     <string name="own_single">Single bevel</string>
     <string name="cap_single">The blade has a single bevel, so this is the inclusive angle.</string>
+    <string name="own_title">My knife</string>
+    <string name="own_uneven">Different angles</string>
+    <string name="own_note">Note: steel, stones</string>
+    <string name="own_history">Sharpenings</string>
+    <string name="own_forget">Remove the %1$s entry</string>
+    <string name="side_swap">Other side</string>
+    <string name="cmp_goal">Side 2 is on target.</string>
+    <string name="cmp_goal_up">Side 2 target is %1$s: raise the rod by %2$s.</string>
+    <string name="cmp_goal_down">Side 2 target is %1$s: lower the rod by %2$s.</string>
+    <string name="file_title">Knife file</string>
+    <string name="file_about">Save your knives with their notes and sharpenings to a file: as a copy, for a new phone or to share with a friend. Loading a file never overwrites your knives.</string>
+    <string name="file_save">Save to file</string>
+    <string name="file_load">Load</string>
+    <string name="file_saved">Knives saved: %1$d.</string>
+    <string name="file_loaded">Knives added: %1$d, updated: %2$d.</string>
+    <string name="file_skipped">Left out: %1$d, the list holds %2$d at most.</string>
+    <string name="file_error">That did not work. Try another folder.</string>
+    <string name="file_foreign">This is not a knife file from this app.</string>
+    <string name="cap_uneven">This knife has different angles. Keep this as side 1 and the target moves to side 2.</string>
 </resources>
