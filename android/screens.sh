@@ -112,7 +112,8 @@ tilt 7; tilt 8; tilt 9; shot 6t-pacing; hand
 tap "Сигнали" 6s-main; sleep 1; tap "±0,5°" 6t-signals; tap "Парктронік" 6t-signals; sleep 1; tap "Готово" 6t-chosen; sleep 1
 # видалений ніж повертається з файлу; далі даємо йому різні кути сторін: 18° і 23°
 tap "Свій кут" 6s-main; sleep 1; shot 6v-list; tap "Файл ножів" 6v-list; sleep 1; shot 6v-file; tap "Завантажити" 6v-file; sleep 5; shot 6v-open
-tap "nozhi-" 6v-open; sleep 4; shot 6v-loaded; need 6v-loaded "Додано ножів: 1" "Ножі не завантажилися з файлу"
+# дотик до назви лише виділяє файл, відкриває його сама плитка
+adb shell input tap 290 880; sleep 4; shot 6v-loaded; need 6v-loaded "Додано ножів: 1" "Ножі не завантажилися з файлу"
 tap "Готово" 6v-loaded; sleep 1; tap "Свій кут" 6s-main; sleep 1; shot 6v-list2; need 6v-list2 "Santoku" "Ножа з файлу немає у списку"
 tap "Змінити" 6v-list2; sleep 1; shot 6w-edit; tap "Різні кути" 6w-edit; sleep 1; shot 6w-uneven
 tap "Сторона 2" 6w-uneven; sleep 2; adb shell input keyevent MOVE_END DEL DEL DEL DEL; adb shell input text 23; sleep 1; shot 6w-typed; adb shell input keyevent BACK; sleep 1; shot 6w-done

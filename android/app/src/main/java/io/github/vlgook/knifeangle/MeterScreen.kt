@@ -23,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -138,13 +139,13 @@ private fun Measure(m: Meter) {
                 }
                 Fan(angle, m.target, m.tolerance, hit, Modifier.weight(1f).fillMaxHeight())
             }
-            MeasureButtons(m)
+            MeasureButtons(m, hit)
         }
     }
 }
 
 @Composable
-private fun MeasureButtons(m: Meter) {
+private fun MeasureButtons(m: Meter, hit: Boolean) {
     val wide = Modifier.fillMaxWidth().height(52.dp)
     if (m.zeroing || m.capturing) Button({ m.cancel() }, wide) {
         CircularProgressIndicator(
@@ -155,7 +156,10 @@ private fun MeasureButtons(m: Meter) {
     else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val half = Modifier.weight(1f).height(52.dp)
         val pad = PaddingValues(horizontal = 10.dp)
-        FilledTonalButton({ m.zero() }, half, contentPadding = pad) { ButtonText(R.string.zero_short) }
+        // у цілі тло екрана таке саме, як у цієї кнопки
+        val c = MaterialTheme.colorScheme
+        val colors = if (hit) ButtonDefaults.filledTonalButtonColors(c.surface, c.onSurface) else ButtonDefaults.filledTonalButtonColors()
+        FilledTonalButton({ m.zero() }, half, colors = colors, contentPadding = pad) { ButtonText(R.string.zero_short) }
         Button({ m.capture() }, half, enabled = (m.angle ?: 0.0) >= 5 && !m.reversed, contentPadding = pad) { ButtonText(R.string.capture) }
     }
 }

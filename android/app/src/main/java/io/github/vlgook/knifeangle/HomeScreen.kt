@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -105,8 +106,10 @@ private fun KnifeCard(m: Meter) = Surface(
                 deg(m.target), Modifier.weight(1f), maxLines = 1, softWrap = false, fontWeight = FontWeight.Medium,
                 style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
             )
-            FilledTonalIconButton({ m.changeTarget(-0.5) }) { Icon(painterResource(R.drawable.ic_minus), stringResource(R.string.less)) }
-            FilledTonalIconButton({ m.changeTarget(0.5) }) { Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.more)) }
+            // звичайне тло цієї кнопки збігається з кольором картки
+            val colors = IconButtonDefaults.filledTonalIconButtonColors(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.onSurface)
+            FilledTonalIconButton({ m.changeTarget(-0.5) }, colors = colors) { Icon(painterResource(R.drawable.ic_minus), stringResource(R.string.less)) }
+            FilledTonalIconButton({ m.changeTarget(0.5) }, colors = colors) { Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.more)) }
         }
         Text(stringResource(R.string.home_full, deg(m.fullTarget)), style = MaterialTheme.typography.bodyMedium)
     }
