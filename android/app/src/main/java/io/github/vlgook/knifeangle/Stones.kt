@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import java.util.UUID
 import kotlin.math.abs
 
 /** «7» або «5,1» з десятковим знаком мови застосунку. */
@@ -204,7 +205,7 @@ private fun StoneEditor(m: Meter, s: Stone?, onClose: () -> Unit) {
                     )
                     TextButton(onClose) { Text(stringResource(R.string.cancel), maxLines = 1) }
                     TextButton({
-                        if (g != null && t != null) m.saveStone(Stone(s?.id ?: "stone${System.currentTimeMillis()}", name.trim(), t, g))
+                        if (g != null && t != null) m.saveStone(Stone(s?.id ?: "stone-${UUID.randomUUID()}", name.trim(), t, g))
                         onClose()
                     }, enabled = g != null && t != null && name.isNotBlank()) { Text(stringResource(R.string.own_save), maxLines = 1) }
                 }

@@ -88,26 +88,32 @@ class Updater(private val context: Context) {
 
     fun download() {
         val r = release ?: return
+        if (progress != null) return
         cancelled = false
         failed = false
         progress = 0f
         thread(name = "update-download") {
+            var file: File? = null
             try {
                 val dir = File(context.cacheDir, "updates").apply { deleteRecursively(); mkdirs() }
-                val file = File(dir, "Knife-Angle-${r.version}.apk")
+                val target = File(dir, "Knife-Angle-${r.version}.apk")
+                file = target
                 val c = open(r.apk)
                 val size: Long
                 try {
                     if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
-                    size = if (r.size > 0) r.size else c.contentLength.toLong()
+                    size = if (r.size > 0) r.size else c.contentLengthLong
                     c.inputStream.use { input ->
-                        file.outputStream().use { out ->
+                        target.outputStream().use { out ->
                             val buf = ByteArray(64 * 1024)
                             var done = 0L
                             while (true) {
                                 val n = input.read(buf)
                                 if (n < 0) break
-                                if (cancelled) return@thread
+                                if (cancelled) {
+                                    target.delete()
+                                    return@thread
+                                }
                                 out.write(buf, 0, n)
                                 done += n
                                 val p = if (size > 0) (done.toFloat() / size).coerceAtMost(1f) else 0f
@@ -116,9 +122,10 @@ class Updater(private val context: Context) {
                         }
                     }
                 } finally { c.disconnect() }
-                if (size > 0 && file.length() != size) throw IOException("size ${file.length()} of $size")
-                ui.post { if (!cancelled) { progress = null; install(file) } }
+                if (size > 0 && target.length() != size) throw IOException("size ${target.length()} of $size")
+                ui.post { if (!cancelled) { progress = null; install(target) } }
             } catch (e: Exception) {
+                file?.delete()
                 Log.w("Updater", "download failed", e)
                 ui.post { if (!cancelled) { progress = null; failed = true } }
             }
@@ -133,7 +140,11 @@ class Updater(private val context: Context) {
         try {
             context.startActivity(i)
         } catch (_: ActivityNotFoundException) {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release?.apk ?: return)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release?.apk ?: return)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: ActivityNotFoundException) {
+                failed = true
+            }
         }
     }
 

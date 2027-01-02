@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
                     else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                 }
                 MeterScreen(state.meter)
-                UpdateDialog(state.updater)
+                UpdateDialog(state.updater, state.meter)
             }
         }
     }

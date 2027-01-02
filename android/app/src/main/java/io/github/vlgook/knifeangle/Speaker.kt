@@ -28,7 +28,9 @@ class Speaker(private val context: Context) {
     fun start() {
         if (tts != null) return
         // відповідь може прийти ще до кінця конструктора, тому обробляємо її окремим кроком
-        tts = TextToSpeech(context) { status -> ui.post { setUp(status) } }
+        var created: TextToSpeech? = null
+        created = TextToSpeech(context) { status -> ui.post { setUp(created, status) } }
+        tts = created
     }
 
     fun stop() {
@@ -38,10 +40,11 @@ class Speaker(private val context: Context) {
         pending = null
     }
 
-    private fun setUp(status: Int) {
+    private fun setUp(instance: TextToSpeech?, status: Int) {
         val t = tts ?: return
+        if (instance !== t) return
         // тексти є українською, для решти мов телефона – англійською
-        val lang = if (context.resources.configuration.locales[0].language == "uk") Locale("uk", "UA") else Locale.US
+        val lang = if (context.resources.configuration.locales[0].language == "uk") Locale.forLanguageTag("uk-UA") else Locale.US
         ready = status == TextToSpeech.SUCCESS && t.setLanguage(lang) >= TextToSpeech.LANG_AVAILABLE && offline(t, lang)
         missing = !ready
         Log.i("Voice", "ready=$ready lang=${lang.language}")
@@ -55,12 +58,13 @@ class Speaker(private val context: Context) {
     }
 
     private fun offline(t: TextToSpeech, lang: Locale): Boolean = try {
-        if (t.voice?.isNetworkConnectionRequired == false) true
+        fun usable(v: android.speech.tts.Voice) =
+            v.locale.language == lang.language && !v.isNetworkConnectionRequired &&
+                TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in v.features
+        val current = t.voice
+        if (current != null && usable(current)) true
         else {
-            val v = t.voices?.firstOrNull {
-                it.locale.language == lang.language && !it.isNetworkConnectionRequired &&
-                    TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features
-            }
+            val v = t.voices?.firstOrNull(::usable)
             v != null && t.setVoice(v) == TextToSpeech.SUCCESS
         }
     } catch (_: RuntimeException) { false }

@@ -44,4 +44,25 @@ class KnifeFileTest {
         // файл версії 1.9: каменів немає
         assertEquals(0, backupFromFile("""{"app":"knife-angle","knives":[]}""")!!.stones.size)
     }
+
+    @Test fun nullFieldsAndIds() {
+        val longId = "a".repeat(100)
+        val b = backupFromFile(
+            """{"app":"knife-angle","knives":[
+                {"id":"   ","name":"Blank","full":30},
+                {"id":null,"name":"NullId","full":30},
+                {"id":"$longId","name":"Chef","full":30,"note":null,"history":[{"at":5,"angle":15,"stones":[null,"  ","Aoto"]}]}
+            ],"stones":[
+                {"id":"  ","name":"Blank","mm":5},
+                {"id":"$longId","name":"Aoto","mm":5.5,"grit":null}
+            ]}""",
+        )!!
+        assertEquals(1, b.knives.size)
+        assertEquals(64, b.knives[0].id.length)
+        assertEquals("", b.knives[0].note)
+        assertEquals(listOf("Aoto"), b.knives[0].history[0].stones)
+        assertEquals(1, b.stones.size)
+        assertEquals(64, b.stones[0].id.length)
+        assertEquals(0, b.stones[0].grit)
+    }
 }

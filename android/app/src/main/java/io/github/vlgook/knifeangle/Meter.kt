@@ -1,6 +1,7 @@
 package io.github.vlgook.knifeangle
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -8,9 +9,11 @@ import android.hardware.SensorManager
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.os.Build
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
+import android.os.VibratorManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -24,8 +27,28 @@ class Meter(context: Context) : SensorEventListener {
     private val sensors = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
     private val accel: Sensor? = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
     @Suppress("DEPRECATION")
-    private val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+    private val vibrator: Vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+    } else {
+        context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+    }
     private var tone: ToneGenerator? = null
+
+    private fun hasDouble(key: String): Boolean = prefs.contains("${key}_bits") || prefs.contains(key)
+
+    private fun getDouble(key: String, default: Double, legacyRound100: Boolean = false): Double = when {
+        prefs.contains("${key}_bits") -> Double.fromBits(prefs.getLong("${key}_bits", 0L))
+        prefs.contains(key) -> prefs.getFloat(key, default.toFloat()).let {
+            if (legacyRound100) (it * 100).roundToInt() / 100.0 else it.toDouble()
+        }
+        else -> default
+    }
+
+    private fun SharedPreferences.Editor.putDouble(key: String, v: Double) =
+        putLong("${key}_bits", v.toRawBits()).putFloat(key, v.toFloat())
+
+    private fun SharedPreferences.Editor.removeDouble(key: String) =
+        remove("${key}_bits").remove(key)
 
     private val level = Level()
     private val signal = TargetSignal()
@@ -43,7 +66,7 @@ class Meter(context: Context) : SensorEventListener {
 
     /** Доки відкрито вікно чи довідку, положення телефона екрана не перемикає. */
     fun pin() { pins++ }
-    fun unpin() { pins-- }
+    fun unpin() { pins = (pins - 1).coerceAtLeast(0) }
     val speaker = Speaker(context)
 
     val hasSensor = accel != null
@@ -60,7 +83,7 @@ class Meter(context: Context) : SensorEventListener {
     var tableAt by mutableLongStateOf(0L)
         private set
 
-    var target by mutableDoubleStateOf(prefs.getFloat("target", 20f).toDouble())
+    var target by mutableDoubleStateOf(getDouble("target", 20.0))
         private set
     var ownKnives by mutableStateOf(loadOwnKnives(prefs))
         private set
@@ -77,14 +100,14 @@ class Meter(context: Context) : SensorEventListener {
     /** Звук, що пришвидшується біля цілі. */
     var pacing by mutableStateOf(prefs.getBoolean("pacing", false))
         private set
-    var tolerance by mutableDoubleStateOf(prefs.getFloat("tolerance", TOLERANCE.toFloat()).toDouble())
+    var tolerance by mutableDoubleStateOf(getDouble("tolerance", TOLERANCE))
         private set
 
     fun togglePacing() { pacing = !pacing; prefs.edit().putBoolean("pacing", pacing).apply() }
 
     fun chooseTolerance(v: Double) {
         tolerance = v
-        prefs.edit().putFloat("tolerance", v.toFloat()).apply()
+        prefs.edit().putDouble("tolerance", v).apply()
         useTolerance()
     }
 
@@ -96,7 +119,7 @@ class Meter(context: Context) : SensorEventListener {
     }
 
     /** Товщина каменя, який зараз на стрижні, мм; 0 – ще не вказано. */
-    var stone by mutableDoubleStateOf((prefs.getFloat("stone", 0f) * 100).roundToInt() / 100.0) // Float 5,1 інакше стає 5,0999999
+    var stone by mutableDoubleStateOf(getDouble("stone", 0.0, legacyRound100 = true))
         private set
     var stones by mutableStateOf(loadStones(prefs))
         private set
@@ -121,7 +144,7 @@ class Meter(context: Context) : SensorEventListener {
     private fun putMounted(mm: Double, id: String?) {
         stone = mm
         stoneId = id
-        prefs.edit().putFloat("stone", mm.toFloat()).putString("stoneId", id).apply()
+        prefs.edit().putDouble("stone", mm).putString("stoneId", id).apply()
     }
 
     private fun putUsed(ids: List<String>, at: Long) {
@@ -146,6 +169,7 @@ class Meter(context: Context) : SensorEventListener {
     fun deleteStone(id: String) {
         putStones(stones.filter { it.id != id })
         if (id == stoneId) putMounted(stone, null)
+        if (id in used) putUsed(used.filter { it != id }, prefs.getLong("usedAt", 0L))
     }
 
     fun importStones(file: List<Stone>): MergedStones = mergeStones(stones, file).also { putStones(it.stones) }
@@ -208,11 +232,11 @@ class Meter(context: Context) : SensorEventListener {
         // готовий кут могли змінити в новій версії: беремо чинний, а не збережене число
         knife?.let { target = it.angle }
         useTolerance()
-        if (prefs.contains("table")) {
-            table = prefs.getFloat("table", 0f).toDouble()
+        if (hasDouble("table")) {
+            table = getDouble("table", 0.0)
             tableAt = prefs.getLong("tableAt", 0L)
         }
-        if (prefs.contains("side1")) { side1 = prefs.getFloat("side1", 0f).toDouble(); chooseSide(true) }
+        if (hasDouble("side1")) { side1 = getDouble("side1", 0.0); chooseSide(true) }
         forgetOld()
     }
 
@@ -221,7 +245,7 @@ class Meter(context: Context) : SensorEventListener {
         val now = System.currentTimeMillis()
         if (table != null && !isFresh(tableAt, now)) {
             table = null
-            prefs.edit().remove("table").apply()
+            prefs.edit().removeDouble("table").apply()
         }
         if (side1 != null && !isFresh(prefs.getLong("side1At", 0L), now)) rememberSide(null)
     }
@@ -232,6 +256,7 @@ class Meter(context: Context) : SensorEventListener {
         level.clear()
         accel?.let { sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
         // канал будильника: сигнал чути, навіть коли гучність медіа на нулі або телефон без звуку
+        tone?.release()
         tone = try { ToneGenerator(AudioManager.STREAM_ALARM, 100) } catch (_: RuntimeException) { null }
     }
 
@@ -246,12 +271,14 @@ class Meter(context: Context) : SensorEventListener {
 
     /** Натискання кнопки хитає телефон, тому відлік береться після паузи, коли він завмер. */
     fun zero() {
+        capturing = false
         zeroing = true
         settle()
     }
 
     /** Зафіксувати кут на стрижні. Телефон тримають рукою, тому чекаємо лише, доки кут перестане повзти. */
     fun capture() {
+        zeroing = false
         capturing = true
         settle()
     }
@@ -268,7 +295,7 @@ class Meter(context: Context) : SensorEventListener {
     fun rememberSide(v: Double?) {
         side1 = v
         prefs.edit().apply {
-            if (v != null) putFloat("side1", v.toFloat()).putLong("side1At", System.currentTimeMillis()) else remove("side1")
+            if (v != null) putDouble("side1", v).putLong("side1At", System.currentTimeMillis()) else removeDouble("side1")
         }.apply()
         chooseSide(v != null)
     }
@@ -330,7 +357,7 @@ class Meter(context: Context) : SensorEventListener {
     private fun saveTarget() {
         signal.rearm()
         guide.reset()
-        prefs.edit().putFloat("target", target.toFloat()).putString("knife", knife?.id ?: "").apply()
+        prefs.edit().putDouble("target", target).putString("knife", knife?.id ?: "").apply()
     }
 
     // увімкнення одразу дає зразок сигналу
@@ -357,7 +384,7 @@ class Meter(context: Context) : SensorEventListener {
                 table = v
                 tableEdge = level.edge
                 tableAt = System.currentTimeMillis()
-                prefs.edit().putFloat("table", v.toFloat()).putLong("tableAt", tableAt).putInt("tableEdge", tableEdge).apply()
+                prefs.edit().putDouble("table", v).putLong("tableAt", tableAt).putInt("tableEdge", tableEdge).apply()
                 signal.rearm()
                 guide.reset()
                 beep(now)
@@ -396,6 +423,7 @@ class Meter(context: Context) : SensorEventListener {
     /** Позначено як будильник: інакше прошивка глушить її разом із віддачею клавіатури. */
     @Suppress("DEPRECATION")
     private fun vibrate(now: Long) {
+        if (!vibrator.hasVibrator()) return
         level.mute(now + 600)
         vibrator.vibrate(
             VibrationEffect.createWaveform(longArrayOf(0, 150, 100, 250), -1),
