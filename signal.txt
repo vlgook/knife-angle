@@ -1,0 +1,6 @@
+== before, now 13:38:43.478417400
+startTime: 01-02 13:38:33.673 durationMs: 504 status: finished
+== shaky, now 13:38:44.108682181
+startTime: 01-02 13:38:33.673 durationMs: 504 status: finished
+== steady, now 13:38:48.638635958
+startTime: 01-02 13:38:33.673 durationMs: 504 status: finished startTime: 01-02 13:38:44.528 durationMs: 501 status: finished
