@@ -113,8 +113,8 @@
     <string name="mm">mm</string>
     <string name="stone_hint">Measure both stones together with the backing plate, if there is one.</string>
     <string name="stone_same">Leave the guide where it is</string>
-    <string name="stone_up">Raise the guide by %1$s mm</string>
-    <string name="stone_down">Lower the guide by %1$s mm</string>
+    <string name="stone_up">Raise the guide by %1$s\u00A0mm</string>
+    <string name="stone_down">Lower the guide by %1$s\u00A0mm</string>
     <string name="stone_check">This keeps the angle. Then check it with the phone.</string>
     <string name="cap_record">Sharpened: %1$s</string>
     <string name="done_line">sharpened %1$s, %2$s</string>
