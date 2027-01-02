@@ -16,3 +16,7 @@ updates:
     groups:
       gradle:
         patterns: ["*"]
+    # AGP 9 вимагає Gradle 9.6, а CI збирає на 8.14.3: такий PR завжди червоний
+    ignore:
+      - dependency-name: com.android.application
+        update-types: ["version-update:semver-major"]
