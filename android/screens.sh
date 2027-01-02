@@ -83,6 +83,13 @@ tap "Старий камінь" 6r-stone; sleep 2; adb shell input text 5; shot 
 tap "Новий камінь" 6r-stone-old; sleep 1; adb shell input text 7; sleep 1; adb shell input keyevent ENTER; sleep 2; shot 6r-stone-result
 need 6r-stone-result "Підніми напрямну на 2,1" "Неправильна поправка на камінь"
 tap "Готово" 6r-stone-result; sleep 2; shot 6s-main; need 6s-main "Зафіксувати" "Вікно каменя не закрилося"
+# мої камені: додати два (Enter переходить між полями), поставити перший замість 7 мм, потім другий
+stone() { tap "Назва каменя" "$1"; sleep 2; for w in "$2" "$3" "$4"; do adb shell input text "$w"; sleep 1; adb shell input keyevent ENTER; sleep 1; done; shot "$5"; tap '"Зберегти"' "$5"; sleep 1; }
+tap "Інший камінь" 6s-main; sleep 1; shot 6x-form; tap "Додати камінь" 6x-form; sleep 1; shot 6x-new; stone 6x-new Shapton 1000 7 6x-typed
+shot 6x-one; tap "Додати камінь" 6x-one; sleep 1; shot 6x-new2; stone 6x-new2 Aoto 400 5 6x-typed2
+shot 6x-list; tap "Aoto 400" 6x-list; sleep 1; shot 6x-down; need 6x-down "Опусти напрямну на 2,1" "Мої камені: неправильна поправка"
+tap "Готово" 6x-down; sleep 1; tap "Інший камінь" 6s-main; sleep 1; shot 6x-again; need 6x-again "На стрижні: Aoto 400" "Поставлений камінь не запам’ятався"
+tap "Shapton 1000" 6x-again; sleep 1; shot 6x-up; need 6x-up "Підніми напрямну на 2,1" "Мої камені: неправильна поправка"; tap "Готово" 6x-up; sleep 1
 # голос: увімкнути й пройти від 14° до цілі 18°; фрази видно в журналі, навіть якщо в емуляторі немає українського голосу
 tap "Сигнали" 6s-main; sleep 1; shot 6s-signals; tap "Голос" 6s-signals; sleep 3; shot 6s-voice; tap "Готово" 6s-voice
 tilt 8; sleep 3; tilt 12; sleep 2; tilt 16; sleep 3
@@ -103,11 +110,16 @@ tap "Змінити" 6v-list2; sleep 1; shot 6w-edit; tap "Різні кути" 
 tap "Сторона 2" 6w-uneven; sleep 2; adb shell input keyevent MOVE_END DEL DEL DEL DEL; adb shell input text 23; sleep 1; shot 6w-typed; adb shell input keyevent BACK; sleep 1; shot 6w-done
 tap '"Зберегти"' 6w-done; sleep 2; shot 6w-side1; need 6w-side1 "повний 41,0°" "Різні кути: неправильний повний кут"
 tap "Сторона 1" 6w-side1; sleep 1; shot 6w-side2; need 6w-side2 "23,0°" "Ціль не перейшла на другу сторону"
+# камені мають потрапити до запису заточки
+tap "Зафіксувати" 6w-side2; sleep 3; shot 6y-captured; need 6y-captured "Камені: Aoto 400, Shapton 1000" "Немає каменів біля запису заточки"
+tap "Заточено: Santoku" 6y-captured; sleep 1; tap "Santoku" 6w-side2; sleep 1; shot 6y-list; tap "Змінити" 6y-list; sleep 1; shot 6y-card
+need 6y-card "Aoto 400, Shapton 1000" "Каменів немає в історії заточок"; adb shell input keyevent BACK; sleep 1
 adb shell wm size 1159x2576; adb shell wm density 474; sleep 3; shot 6c-his-screen
 # вузький екран 640×360 dp, потім ще й збільшений шрифт
 adb shell wm size 1080x1920; adb shell wm density 480; sleep 3; shot 6d-small
-tap "Santoku" 6d-small; sleep 1; shot 6d-small-list; tap "Змінити" 6d-small-list; sleep 1; shot 6d-small-edit; adb shell input keyevent BACK
-adb shell settings put system font_scale 1.3; sleep 3; shot 6e-small-bigfont; tap "Сигнали" 6e-small-bigfont; sleep 1; shot 6e-small-signals; adb shell input keyevent BACK; adb shell settings put system font_scale 1.0
+tap "Santoku" 6d-small; sleep 1; shot 6d-small-list; tap "Змінити" 6d-small-list; sleep 1; shot 6d-small-edit; adb shell input keyevent BACK; sleep 1
+tap "Інший камінь" 6d-small; sleep 1; shot 6d-small-stones; tap "Aoto 400" 6d-small-stones; sleep 1; shot 6d-small-shift; adb shell input keyevent BACK; sleep 1
+adb shell settings put system font_scale 1.3; sleep 3; shot 6e-small-bigfont; tap "Сигнали" 6e-small-bigfont; sleep 1; shot 6e-small-signals; adb shell input keyevent BACK; sleep 1; tap "Інший камінь" 6e-small-bigfont; sleep 1; shot 6e-small-stones; adb shell input keyevent BACK; adb shell settings put system font_scale 1.0
 adb shell wm size reset; adb shell wm density reset; sleep 3
 adb shell cmd uimode night yes; sleep 3; shot 7-dark
 

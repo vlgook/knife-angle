@@ -43,4 +43,32 @@ class KnifeDataTest {
         assertEquals(listOf("a", "b"), r.knives.map { it.id })
         assertEquals(listOf(1, 1, 1), listOf(r.added, r.updated, r.skipped))
     }
+
+    @Test fun stoneLabel() {
+        assertEquals("Shapton 1000", Stone("a", "Shapton", 5.0, 1000).label)
+        assertEquals("Shapton 1000", Stone("a", "Shapton 1000", 5.0, 1000).label)
+        assertEquals("King 1000 100", Stone("a", "King 1000", 5.0, 100).label)
+        assertEquals("Шкіра", Stone("a", "Шкіра", 5.0).label)
+    }
+
+    @Test fun grit() {
+        assertEquals(listOf(0, 400, null, null, null), listOf("", " 400 ", "0", "4k", "-5").map { parseGrit(it) })
+    }
+
+    @Test fun stonesOfOneSharpening() {
+        val day = 24 * 3600_000L
+        assertEquals(listOf("a", "b"), stonesForRecord(listOf("a", "b"), day, day + 1000, "b"))
+        // учорашні камені до сьогоднішньої заточки не належать
+        assertEquals(listOf("b"), stonesForRecord(listOf("a", "b"), day, 2 * day, "b"))
+        assertEquals(emptyList<String>(), stonesForRecord(emptyList(), 0, day, null))
+    }
+
+    @Test fun mergeStonesKeepsMine() {
+        val mine = listOf(Stone("a", "Мій", 5.0, 400))
+        val file = listOf(Stone("a", "Чужий", 9.0, 400), Stone("x", "Мій", 5.0, 400), Stone("b", "Тонкий", 7.0, 3000), Stone("c", "Грубий", 7.0, 120))
+        val r = mergeStones(mine, file)
+        assertEquals(listOf("Грубий", "Мій", "Тонкий"), r.stones.map { it.name })
+        assertEquals(listOf(2, 0), listOf(r.added, r.skipped))
+        assertEquals(listOf(1, 1), mergeStones(mine, file, max = 2).let { listOf(it.added, it.skipped) })
+    }
 }

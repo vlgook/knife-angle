@@ -8,12 +8,15 @@ import org.junit.Test
 class KnifeFileTest {
     private val full = Knife(
         "own1", 12.0, name = "Деба", angle2 = 17.5, note = "VG-10\nкамені 400 і 1000",
-        history = listOf(Sharpening(20, 12.1, 17.4), Sharpening(10, 12.0)),
+        history = listOf(Sharpening(20, 12.1, 17.4, listOf("Aoto 400", "Shapton 1000")), Sharpening(10, 12.0)),
     )
 
     @Test fun roundTrip() {
         val list = listOf(full, Knife("own2", 18.0, name = "Янагіба", single = true))
-        assertEquals(list, knivesFromFile(knivesToFile(list)))
+        val stones = listOf(Stone("s1", "Aoto", 5.1, 400), Stone("s2", "Шкіра", 7.0))
+        val b = backupFromFile(backupToFile(Backup(list, stones)))!!
+        assertEquals(list, b.knives)
+        assertEquals(stones, b.stones)
     }
 
     /** Ножі, збережені версіями 1.3–1.8, читаються з тим самим кутом. */
@@ -27,14 +30,18 @@ class KnifeFileTest {
     }
 
     @Test fun brokenFiles() {
-        assertNull(knivesFromFile(""))
-        assertNull(knivesFromFile("hello"))
-        assertNull(knivesFromFile("""{"app":"other","knives":[]}"""))
-        assertNull(knivesFromFile("""{"app":"knife-angle"}"""))
+        assertNull(backupFromFile(""))
+        assertNull(backupFromFile("hello"))
+        assertNull(backupFromFile("""{"app":"other","knives":[]}"""))
+        assertNull(backupFromFile("""{"app":"knife-angle"}"""))
         // непридатні записи пропускаємо, решту беремо
-        val k = knivesFromFile("""{"app":"knife-angle","knives":[5, {"id":"x"}, {"id":"y","name":"y","full":300},
+        val b = backupFromFile("""{"app":"knife-angle","knives":[5, {"id":"x"}, {"id":"y","name":"y","full":300},
             {"id":"FILLET","name":"z","full":30}, {"id":"ok","name":"ok","full":30,"angle2":99,
-            "history":[{"at":0,"angle":15},{"at":5,"angle":15},{"at":9,"angle":400}]}]}""")
-        assertEquals(listOf(Knife("ok", 15.0, name = "ok", history = listOf(Sharpening(5, 15.0)))), k)
+            "history":[{"at":0,"angle":15},{"at":5,"angle":15},{"at":9,"angle":400}]}],
+            "stones":[7, {"id":"s"}, {"id":"s","name":"s","mm":900}, {"id":"s","name":"s","mm":6,"grit":"x"}]}""")!!
+        assertEquals(listOf(Knife("ok", 15.0, name = "ok", history = listOf(Sharpening(5, 15.0)))), b.knives)
+        assertEquals(listOf(Stone("s", "s", 6.0)), b.stones)
+        // файл версії 1.9: каменів немає
+        assertEquals(0, backupFromFile("""{"app":"knife-angle","knives":[]}""")!!.stones.size)
     }
 }

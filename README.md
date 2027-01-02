@@ -61,6 +61,8 @@
 
 Значок каменя вгорі. Впиши товщину старого й нового каменя, і застосунок скаже, на скільки міліметрів посунути напрямну, щоб кут лишився. Розрахунок для точилок, де напрямна рухається по вертикальній стійці. Після цього перевір кут телефоном.
 
+Щоб не вписувати товщину щоразу, додай до 30 своїх каменів: назва, зернистість, товщина. Далі досить торкнутися каменя, який ставиш. Камені, поставлені після попередньої заточки, потраплять до журналу ножа.
+
 ## Сигнали
 
 Значок динаміка вгорі: звук, вібрація, парктронік, голос і допуск. **Парктронік** пищить дедалі частіше, що ближче кут до цілі. **Голос** каже «вище на 2 градуси» і «кут виставлено», доки ти крутиш напрямну і не бачиш екрана. Говорить системний синтезатор телефона, лише голосом, який працює без інтернету.
@@ -73,7 +75,7 @@
 
 ## Файл
 
-Значок дискети у списку ножів. Зберігає свої ножі, нотатки й заточки у файл, звідки їх можна завантажити на іншому телефоні. Своїх ножів завантаження не затирає: нові додаються, наявні лише отримують заточки, яких бракувало.
+Значок дискети у списку ножів. Зберігає свої ножі, нотатки, заточки й камені у файл, звідки їх можна завантажити на іншому телефоні. Своїх записів завантаження не затирає: нові ножі й камені додаються, наявні ножі лише отримують заточки, яких бракувало.
 
 ## Як рахує
 
@@ -88,7 +90,7 @@
 
 ## Приватність
 
-Застосунок не збирає і не передає персональних даних. У ньому немає реклами, аналітики, облікових записів і доступу до місцезнаходження, контактів чи файлів. Ножі, кути й дати заточок зберігаються в телефоні; якщо ввімкнено резервне копіювання Android, вони потрапляють у твою копію.
+Застосунок не збирає і не передає персональних даних. У ньому немає реклами, аналітики, облікових записів і доступу до місцезнаходження, контактів чи файлів. Ножі, камені, кути й дати заточок зберігаються в телефоні; якщо ввімкнено резервне копіювання Android, вони потрапляють у твою копію.
 
 Єдине з'єднання – із GitHub, щоб дізнатися про нову версію і завантажити її. GitHub при цьому бачить IP-адресу, як і будь-який сайт.
 
@@ -121,9 +123,9 @@ The list, the scale and the target show the angle per side. Your own knives can 
 
 **Capture** stores the measured angle. Save it as one of up to 30 knives of your own, or compare both sides of the blade. The in-app help explains how to find the factory angle with a marker.
 
-**Different stone:** enter the thickness of the old and the new stone to see how many millimetres to move the guide on a vertical post. **Voice:** hints such as “up 2 degrees” while you turn the guide, spoken by the phone's own offline voice. **Parking sensor:** beeps that get faster near the target. **Single bevel:** mark a yanagiba or a deba, and its inclusive angle is not doubled. **Log:** dates and angles of sharpenings are kept with each knife of your own, along with a note. **Different angles:** a knife can have its own target for each side. **File:** save your knives to a file to move them to another phone or share them; loading a file never overwrites anything.
+**Different stone:** enter the thickness of the old and the new stone to see how many millimetres to move the guide on a vertical post. **My stones:** add up to 30 stones with grit and thickness, then tap the one you are fitting; the stones you used are logged with the sharpening. **Voice:** hints such as “up 2 degrees” while you turn the guide, spoken by the phone's own offline voice. **Parking sensor:** beeps that get faster near the target. **Single bevel:** mark a yanagiba or a deba, and its inclusive angle is not doubled. **Log:** dates and angles of sharpenings are kept with each knife of your own, along with a note. **Different angles:** a knife can have its own target for each side. **File:** save your knives and stones to a file to move them to another phone or share them; loading a file never overwrites anything.
 
-The angle per side is the difference between the rod and table tilt, so a constant sensor error mostly cancels out. The only connection is to GitHub, to check for a newer version and download it; GitHub sees your IP address, as any website does. Knives, angles and dates stay on the phone and in your own Android backup if it is on.
+The angle per side is the difference between the rod and table tilt, so a constant sensor error mostly cancels out. The only connection is to GitHub, to check for a newer version and download it; GitHub sees your IP address, as any website does. Knives, stones, angles and dates stay on the phone and in your own Android backup if it is on.
 
 ---
 

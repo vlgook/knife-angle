@@ -119,9 +119,9 @@
     <string name="cap_record">Sharpened: %1$s</string>
     <string name="done_line">sharpened %1$s, %2$s</string>
     <string name="help_more_title">Signals, stone and log</string>
-    <string name="help_more">Signals: the speaker icon at the top. Sound, vibration, voice and the parking sensor, which beeps faster near the target. The tolerance is there too: ±0.5°, ±1° or ±2°.\n\nDifferent stone: the stone icon next to it. Enter the thickness of the old and the new stone to see how far to move the guide on a vertical post.\n\nThe voice says “up 2 degrees” while you turn the guide and cannot see the screen.\n\nLog: pick a knife of your own, capture the angle and tap Sharpened. The last sharpening appears under its name in the list, the rest are in the knife card behind the pencil. There is room for a note too.\n\nFile: the disk icon in the knife list. It saves knives and sharpenings, to move them to another phone or share them.</string>
+    <string name="help_more">Signals: the speaker icon at the top. Sound, vibration, voice and the parking sensor, which beeps faster near the target. The tolerance is there too: ±0.5°, ±1° or ±2°.\n\nDifferent stone: the stone icon next to it. Enter the thickness of the old and the new stone to see how far to move the guide on a vertical post. To skip the typing, add your stones to the list: then just tap the one you are fitting.\n\nThe voice says “up 2 degrees” while you turn the guide and cannot see the screen.\n\nLog: pick a knife of your own, capture the angle and tap Sharpened. The last sharpening appears under its name in the list, the rest are in the knife card behind the pencil. There is room for a note too. Stones from the list that you fitted are logged by themselves.\n\nFile: the disk icon in the knife list. It saves knives, sharpenings and stones, to move them to another phone or share them.</string>
     <string name="help_privacy_title">Your data stays with you</string>
-    <string name="help_privacy">The app collects no personal data. No ads, no accounts, no analytics. Knives, angles and sharpening dates stay on the phone, and in your own Android backup if it is on.\n\nThe internet is used for one thing: to ask GitHub whether there is a new version and download it.</string>
+    <string name="help_privacy">The app collects no personal data. No ads, no accounts, no analytics. Knives, stones, angles and sharpening dates stay on the phone, and in your own Android backup if it is on.\n\nThe internet is used for one thing: to ask GitHub whether there is a new version and download it.</string>
     <plurals name="voice_whole">
         <item quantity="one">%1$d degree</item>
         <item quantity="other">%1$d degrees</item>
@@ -144,7 +144,7 @@
     <string name="cmp_goal_up">Side 2 target is %1$s: raise the rod by %2$s.</string>
     <string name="cmp_goal_down">Side 2 target is %1$s: lower the rod by %2$s.</string>
     <string name="file_title">Knife file</string>
-    <string name="file_about">Save your knives with their notes and sharpenings to a file: as a copy, for a new phone or to share with a friend. Loading a file never overwrites your knives.</string>
+    <string name="file_about">Save your knives, sharpenings and stones to a file: as a copy, for a new phone or to share with a friend. Loading a file never overwrites what you have.</string>
     <string name="file_save">Save to file</string>
     <string name="file_load">Load</string>
     <string name="file_saved">Knives saved: %1$d.</string>
@@ -153,4 +153,18 @@
     <string name="file_error">That did not work. Try another folder.</string>
     <string name="file_foreign">This is not a knife file from this app.</string>
     <string name="cap_uneven">This knife has different angles. Keep this as side 1 and the target moves to side 2.</string>
+    <string name="stones">My stones</string>
+    <string name="stone_add">Add a stone</string>
+    <string name="stone_title">Stone</string>
+    <string name="stone_name">Stone name</string>
+    <string name="stone_grit">Grit</string>
+    <string name="stone_mm">Thickness</string>
+    <string name="stone_bad">Thickness from 0.1 to 60 mm, grit is a whole number</string>
+    <string name="stone_now">On the rod: %1$s</string>
+    <string name="stone_first">Pick the stone that is on the rod now.</string>
+    <string name="stone_pick">Pick the stone you are fitting.</string>
+    <string name="stone_base">The shift for the next stone is counted from this one.</string>
+    <string name="cap_stones">Stones: %1$s</string>
+    <string name="file_stones_saved">Stones: %1$d.</string>
+    <string name="file_stones_loaded">Stones added: %1$d.</string>
 </resources>
