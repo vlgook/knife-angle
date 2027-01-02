@@ -36,7 +36,7 @@ import java.util.Locale
 
 private const val FILE_MAX = 1_000_000
 
-/** Ножі у файл і назад. Місце вибирає системне вікно, тому дозвіл на файли не потрібен. */
+/** Ножі й камені у файл і назад. Місце вибирає системне вікно, тому дозвіл на файли не потрібен. */
 @Composable
 fun FileDialog(m: Meter, onClose: () -> Unit) {
     val context = LocalContext.current
@@ -45,19 +45,23 @@ fun FileDialog(m: Meter, onClose: () -> Unit) {
 
     val save = rememberLauncherForActivityResult(CreateDocument("application/json")) { uri ->
         if (uri != null) scope.launch {
-            val knives = m.ownKnives
-            val ok = withContext(Dispatchers.IO) { write(context, uri, knivesToFile(knives)) }
-            message = if (ok) context.getString(R.string.file_saved, knives.size) else context.getString(R.string.file_error)
+            val b = Backup(m.ownKnives, m.stones)
+            val ok = withContext(Dispatchers.IO) { write(context, uri, backupToFile(b)) }
+            message = if (ok) context.getString(R.string.file_saved, b.knives.size) +
+                (if (b.stones.isNotEmpty()) " " + context.getString(R.string.file_stones_saved, b.stones.size) else "") else context.getString(R.string.file_error)
         }
     }
     val load = rememberLauncherForActivityResult(OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             val text = withContext(Dispatchers.IO) { read(context, uri) }
-            val knives = text?.let { knivesFromFile(it) }
-            message = if (knives == null) context.getString(R.string.file_foreign) else {
-                val r = m.importKnives(knives)
+            val b = text?.let { backupFromFile(it) }
+            message = if (b == null) context.getString(R.string.file_foreign) else {
+                val r = m.importKnives(b.knives)
+                val s = m.importStones(b.stones)
+                val skipped = r.skipped + s.skipped
                 context.getString(R.string.file_loaded, r.added, r.updated) +
-                    if (r.skipped > 0) " " + context.getString(R.string.file_skipped, r.skipped, OWN_KNIVES_MAX) else ""
+                    (if (b.stones.isNotEmpty()) " " + context.getString(R.string.file_stones_loaded, s.added) else "") +
+                    if (skipped > 0) " " + context.getString(R.string.file_skipped, skipped, OWN_KNIVES_MAX) else ""
             }
         }
     }
@@ -78,7 +82,7 @@ fun FileDialog(m: Meter, onClose: () -> Unit) {
                     val day = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                     try { save.launch("nozhi-$day.json") } catch (_: ActivityNotFoundException) { message = noPicker }
                 },
-                Modifier.weight(1f), enabled = m.ownKnives.isNotEmpty(),
+                Modifier.weight(1f), enabled = m.ownKnives.isNotEmpty() || m.stones.isNotEmpty(),
             ) { Text(stringResource(R.string.file_save), maxLines = 1) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {

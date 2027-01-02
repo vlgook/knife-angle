@@ -72,6 +72,12 @@ fun CapturedDialog(m: Meter, v: Double) {
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
+                // видно до запису: камінь могли поміняти й не сказати застосунку
+                val stones = if (m.knife?.own == true) m.recordStones() else emptyList()
+                if (stones.isNotEmpty()) Text(
+                    stringResource(R.string.cap_stones, stones.joinToString()),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 val room = m.ownKnives.size < OWN_KNIVES_MAX
                 if (!room) Text(stringResource(R.string.own_limit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

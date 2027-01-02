@@ -83,10 +83,64 @@ class Meter(context: Context) : SensorEventListener {
     }
 
     /** Товщина каменя, який зараз на стрижні, мм; 0 – ще не вказано. */
-    var stone by mutableDoubleStateOf(prefs.getFloat("stone", 0f).toDouble())
+    var stone by mutableDoubleStateOf((prefs.getFloat("stone", 0f) * 100).roundToInt() / 100.0) // Float 5,1 інакше стає 5,0999999
         private set
+    var stones by mutableStateOf(loadStones(prefs))
+        private set
+    private var stoneId by mutableStateOf(prefs.getString("stoneId", null))
 
-    fun saveStone(mm: Double) { stone = mm; prefs.edit().putFloat("stone", mm.toFloat()).apply() }
+    /** Камінь зі списку, який зараз на стрижні. */
+    val mounted get() = stones.find { it.id == stoneId }
+
+    /** Камені, які ставили після останнього запису заточки. */
+    private var used = prefs.getString("usedStones", "").orEmpty().split("\n").filter { it.isNotEmpty() }
+
+    /** Камінь лише з товщиною, без списку. */
+    fun saveStone(mm: Double) = putMounted(mm, null)
+
+    fun mount(s: Stone) {
+        val now = System.currentTimeMillis()
+        val before = if (isFresh(prefs.getLong("usedAt", 0L), now)) used else emptyList()
+        putMounted(s.mm, s.id)
+        putUsed((before + s.id).distinct(), now)
+    }
+
+    private fun putMounted(mm: Double, id: String?) {
+        stone = mm
+        stoneId = id
+        prefs.edit().putFloat("stone", mm.toFloat()).putString("stoneId", id).apply()
+    }
+
+    private fun putUsed(ids: List<String>, at: Long) {
+        used = ids
+        prefs.edit().putString("usedStones", ids.joinToString("\n")).putLong("usedAt", at).apply()
+    }
+
+    /** Назви каменів, які потраплять до запису заточки. */
+    fun recordStones(): List<String> =
+        stonesForRecord(used, prefs.getLong("usedAt", 0L), System.currentTimeMillis(), stoneId)
+            .mapNotNull { id -> stones.find { it.id == id }?.label }
+
+    /** Додати камінь або змінити наявний із тим самим номером. */
+    fun saveStone(s: Stone) {
+        val known = stones.any { it.id == s.id }
+        if (!known && stones.size >= STONES_MAX) return
+        putStones(if (known) stones.map { if (it.id == s.id) s else it } else stones + s)
+        if (s.id == stoneId) putMounted(s.mm, s.id)
+    }
+
+    /** Товщина лишається: поправку для наступного каменя ще можна порахувати. */
+    fun deleteStone(id: String) {
+        putStones(stones.filter { it.id != id })
+        if (id == stoneId) putMounted(stone, null)
+    }
+
+    fun importStones(file: List<Stone>): MergedStones = mergeStones(stones, file).also { putStones(it.stones) }
+
+    private fun putStones(list: List<Stone>) {
+        stones = sortStones(list)
+        saveStones(prefs, stones)
+    }
 
     /** Йде фіксація кута, і вже зафіксований кут, про який питаємо, що з ним робити. */
     var capturing by mutableStateOf(false)
@@ -241,7 +295,8 @@ class Meter(context: Context) : SensorEventListener {
         val first = if (single) null else side1
         val now = System.currentTimeMillis()
         val k = knife?.takeIf { it.own }
-            ?.sharpened(if (first != null) Sharpening(now, first, v) else Sharpening(now, v)) ?: return
+            ?.sharpened(Sharpening(now, first ?: v, if (first != null) v else 0.0, recordStones())) ?: return
+        putUsed(emptyList(), 0L) // наступний ніж починає свій перелік
         putOwn(ownKnives.map { if (it.id == k.id) k else it })
         knife = k
     }

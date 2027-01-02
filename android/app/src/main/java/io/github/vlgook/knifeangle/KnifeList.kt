@@ -250,7 +250,13 @@ internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target, prefil
                     )
                     for (h in history) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(date(h.at), Modifier.width(110.dp), style = MaterialTheme.typography.bodyMedium)
-                        Text(angles(h), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Column(Modifier.weight(1f)) {
+                            Text(angles(h), style = MaterialTheme.typography.bodyMedium)
+                            if (h.stones.isNotEmpty()) Text(
+                                h.stones.joinToString(), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         IconButton({ removed += h.at }) {
                             Icon(painterResource(R.drawable.ic_close), stringResource(R.string.own_forget, date(h.at)), Modifier.size(18.dp))
                         }

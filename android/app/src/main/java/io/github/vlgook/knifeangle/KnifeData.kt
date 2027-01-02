@@ -6,9 +6,49 @@ const val OWN_KNIVES_MAX = 30
 const val KNIFE_NAME_MAX = 24
 const val NOTE_MAX = 200
 const val HISTORY_MAX = 50
+const val STONES_MAX = 30
 
-/** Одна заточка: коли й під яким кутом. [angle2] – друга сторона, 0 – не міряли окремо. */
-data class Sharpening(val at: Long, val angle: Double, val angle2: Double = 0.0)
+/**
+ * Одна заточка: коли й під яким кутом. [angle2] – друга сторона, 0 – не міряли окремо.
+ * [stones] – назви каменів на той день: камінь можуть видалити, а запис лишиться.
+ */
+data class Sharpening(val at: Long, val angle: Double, val angle2: Double = 0.0, val stones: List<String> = emptyList())
+
+/** Камінь: [mm] – товщина разом з основою, [grit] – зернистість, 0 – не вказано. */
+data class Stone(val id: String, val name: String, val mm: Double, val grit: Int = 0) {
+    /** «Shapton 1000». Зернистість, яка вже є в назві, не повторюємо. */
+    val label get() = if (grit == 0 || Regex("\\d+").findAll(name).any { it.value == "$grit" }) name else "$name $grit"
+}
+
+/** Зернистість, яку ввів користувач: порожньо – 0, не число – null. */
+fun parseGrit(text: String): Int? =
+    if (text.isBlank()) 0 else text.trim().toIntOrNull()?.takeIf { it in 1..99_999 }
+
+/** Від грубого до тонкого, без зернистості – в кінці. */
+fun sortStones(list: List<Stone>) = list.sortedBy { if (it.grit == 0) Int.MAX_VALUE else it.grit }
+
+/**
+ * Які камені записати до заточки: ті, що ставили після попередньої ([used], востаннє о [usedAt]).
+ * Якщо давно нічого не міняли, то камінь, який лишився на стрижні.
+ */
+fun stonesForRecord(used: List<String>, usedAt: Long, now: Long, mounted: String?): List<String> =
+    if (used.isNotEmpty() && isFresh(usedAt, now)) used else listOfNotNull(mounted)
+
+/** Вміст файлу. */
+class Backup(val knives: List<Knife>, val stones: List<Stone>)
+
+class MergedStones(val stones: List<Stone>, val added: Int, val skipped: Int)
+
+/** Камені з файлу: наявних не чіпаємо, такий самий камінь удруге не додаємо. */
+fun mergeStones(mine: List<Stone>, file: List<Stone>, max: Int = STONES_MAX): MergedStones {
+    val out = mine.toMutableList()
+    var skipped = 0
+    for (s in file) {
+        if (out.any { it.id == s.id || it.copy(id = s.id) == s }) continue
+        if (out.size < max) out += s else skipped++
+    }
+    return MergedStones(sortStones(out), out.size - mine.size, skipped)
+}
 
 /**
  * [angle] – кут на сторону. У свого ножа є [name], у готового [title].
