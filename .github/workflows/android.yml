@@ -26,7 +26,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.6.0'
 
       # Ключ підпису зберігається в секреті KNIFE_KEYSTORE_B64 (base64 PKCS#12), пароль – у KNIFE_KEY_PASS.
       # Без ключа чи секрету збирається лише перевірочний APK з тимчасовим ключем, реліз не публікується.
