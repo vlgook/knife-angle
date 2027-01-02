@@ -170,4 +170,5 @@
     <string name="home_none">Nothing logged yet</string>
     <string name="measure">Measure</string>
     <string name="home_hint">Stand the phone on its long edge on the table and the gauge opens by itself.</string>
+    <string name="table_short">Table %1$s</string>
 </resources>
