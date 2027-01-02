@@ -113,8 +113,8 @@
     <string name="mm">мм</string>
     <string name="stone_hint">Виміряй товщину обох каменів разом з основою, якщо вона є.</string>
     <string name="stone_same">Напрямну не чіпай</string>
-    <string name="stone_up">Підніми напрямну на %1$s мм</string>
-    <string name="stone_down">Опусти напрямну на %1$s мм</string>
+    <string name="stone_up">Підніми напрямну на %1$s\u00A0мм</string>
+    <string name="stone_down">Опусти напрямну на %1$s\u00A0мм</string>
     <string name="stone_check">Щоб кут лишився той самий. Потім перевір телефоном.</string>
     <string name="cap_record">Заточено: %1$s</string>
     <string name="done_line">заточено %1$s, %2$s</string>
