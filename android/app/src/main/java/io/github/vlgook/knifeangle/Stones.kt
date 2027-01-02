@@ -50,7 +50,7 @@ private fun plain(v: Double): String {
 }
 
 @Composable
-private fun mm(v: Double) = "${plain(v)} ${stringResource(R.string.mm)}"
+internal fun mm(v: Double) = "${plain(v)} ${stringResource(R.string.mm)}"
 
 /** Інший камінь: на скільки посунути напрямну. Доки список каменів порожній, товщину вписують руками. */
 @Composable
@@ -93,8 +93,10 @@ private fun StoneForm(m: Meter, onAdd: () -> Unit, onClose: () -> Unit) {
         }
         if (a != null && b != null) Shift(guideShift(a, b, m.target))
         else Text(stringResource(R.string.stone_hint), Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyMedium)
+        val thin = narrow()
+        if (thin) TextButton(onAdd) { Text(stringResource(R.string.stone_add), maxLines = 1) }
         Row(Modifier.fillMaxWidth()) {
-            TextButton(onAdd) { Text(stringResource(R.string.stone_add), maxLines = 1) }
+            if (!thin) TextButton(onAdd) { Text(stringResource(R.string.stone_add), maxLines = 1) }
             Spacer(Modifier.weight(1f))
             TextButton(onClose) { Text(stringResource(R.string.cancel), maxLines = 1) }
             // новий камінь уже на стрижні: наступного разу він буде старим
@@ -103,7 +105,7 @@ private fun StoneForm(m: Meter, onAdd: () -> Unit, onClose: () -> Unit) {
     }
 }
 
-/** Камені ліворуч, поправка праворуч: у горизонтальному положенні на список лишається вся висота. */
+/** Вертикально поправка під списком, на широкому екрані – праворуч від нього. */
 @Composable
 private fun StoneList(m: Meter, onEdit: (String?) -> Unit, onClose: () -> Unit) {
     var pickedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -114,44 +116,49 @@ private fun StoneList(m: Meter, onEdit: (String?) -> Unit, onClose: () -> Unit) 
             Modifier.padding(horizontal = 16.dp, vertical = 8.dp).widthIn(max = 640.dp),
             shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
-            Row(Modifier.padding(vertical = 8.dp)) {
-                Column(Modifier.weight(1.2f)) {
-                    Row(Modifier.padding(start = 24.dp, end = 8.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            stringResource(R.string.stones), Modifier.weight(1f),
-                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (m.stones.size < STONES_MAX) TextButton({ onEdit(null) }) {
-                            Icon(painterResource(R.drawable.ic_plus), null)
-                            Text(stringResource(R.string.stone_add), Modifier.padding(start = 4.dp), maxLines = 1)
-                        }
-                    }
-                    val scroll = rememberScrollState()
-                    Column(Modifier.scrollbar(scroll, MaterialTheme.colorScheme.primary).verticalScroll(scroll)) {
-                        for (s in m.stones) StoneRow(s, s.id == (picked ?: mounted)?.id, { pickedId = s.id }) { onEdit(s.id) }
-                    }
-                }
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 10.dp)) {
-                    if (m.stone > 0) Text(
-                        stringResource(R.string.stone_now, mounted?.label ?: mm(m.stone)),
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            val list = @Composable { mod: Modifier -> Column(mod) {
+                Row(Modifier.padding(start = 24.dp, end = 8.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.stones), Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    when {
-                        picked != null && m.stone > 0 -> Shift(guideShift(m.stone, picked.mm, m.target))
-                        else -> Text(
-                            stringResource(when {
-                                picked != null -> R.string.stone_base
-                                m.stone > 0 -> R.string.stone_pick
-                                else -> R.string.stone_first
-                            }),
-                            Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
-                    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClose) { Text(stringResource(R.string.cancel), maxLines = 1) }
-                        TextButton({ picked?.let { m.mount(it) }; onClose() }, enabled = picked != null) { Text(stringResource(R.string.cmp_done), maxLines = 1) }
+                    if (m.stones.size < STONES_MAX) TextButton({ onEdit(null) }) {
+                        Icon(painterResource(R.drawable.ic_plus), null)
+                        Text(stringResource(R.string.stone_add), Modifier.padding(start = 4.dp), maxLines = 1)
                     }
                 }
+                val scroll = rememberScrollState()
+                Column(Modifier.scrollbar(scroll, MaterialTheme.colorScheme.primary).verticalScroll(scroll)) {
+                    for (s in m.stones) StoneRow(s, s.id == (picked ?: mounted)?.id, { pickedId = s.id }) { onEdit(s.id) }
+                }
+            } }
+            val result = @Composable { mod: Modifier -> Column(mod.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 10.dp)) {
+                if (m.stone > 0) Text(
+                    stringResource(R.string.stone_now, mounted?.label ?: mm(m.stone)),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                when {
+                    picked != null && m.stone > 0 -> Shift(guideShift(m.stone, picked.mm, m.target))
+                    else -> Text(
+                        stringResource(when {
+                            picked != null -> R.string.stone_base
+                            m.stone > 0 -> R.string.stone_pick
+                            else -> R.string.stone_first
+                        }),
+                        Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClose) { Text(stringResource(R.string.cancel), maxLines = 1) }
+                    TextButton({ picked?.let { m.mount(it) }; onClose() }, enabled = picked != null) { Text(stringResource(R.string.cmp_done), maxLines = 1) }
+                }
+            } }
+            if (narrow()) Column(Modifier.padding(vertical = 8.dp)) {
+                list(Modifier.weight(1f, fill = false))
+                result(Modifier.fillMaxWidth().padding(start = 8.dp))
+            } else Row(Modifier.padding(vertical = 8.dp)) {
+                list(Modifier.weight(1.2f))
+                result(Modifier.weight(1f))
             }
         }
     }
@@ -201,18 +208,24 @@ private fun StoneEditor(m: Meter, s: Stone?, onClose: () -> Unit) {
                         onClose()
                     }, enabled = g != null && t != null && name.isNotBlank()) { Text(stringResource(R.string.own_save), maxLines = 1) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val thin = narrow()
+                val nameField = @Composable { mod: Modifier ->
                     OutlinedTextField(
-                        name, { name = it.take(KNIFE_NAME_MAX) }, Modifier.weight(1f), singleLine = true,
+                        name, { name = it.take(KNIFE_NAME_MAX) }, mod, singleLine = true,
                         label = { Text(stringResource(R.string.stone_name), maxLines = 1) },
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                     )
+                }
+                if (thin) nameField(Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (!thin) nameField(Modifier.weight(1f))
+                    val w = if (thin) Modifier.weight(1f) else Modifier.width(130.dp)
                     OutlinedTextField(
-                        grit, { grit = it.take(5) }, Modifier.width(130.dp), singleLine = true, isError = g == null,
+                        grit, { grit = it.take(5) }, w, singleLine = true, isError = g == null,
                         label = { Text(stringResource(R.string.stone_grit), maxLines = 1) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                     )
-                    MmField(R.string.stone_mm, thick, thick.isNotEmpty() && t == null, Modifier.width(130.dp), ImeAction.Done) { thick = it }
+                    MmField(R.string.stone_mm, thick, thick.isNotEmpty() && t == null, w, ImeAction.Done) { thick = it }
                 }
                 if (s != null) TextButton(
                     // видалення не скасувати, тому другий дотик – підтвердження

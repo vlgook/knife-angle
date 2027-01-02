@@ -3,13 +3,12 @@ package io.github.vlgook.knifeangle
 import android.text.format.DateFormat
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,7 +23,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,13 +58,13 @@ import java.util.Date
 private fun angles(k: Knife) = if (k.uneven) "${short(k.angle)} / ${short(k.angle2)}" else short(k.angle)
 
 @Composable
-private fun angles(h: Sharpening) = if (h.angle2 > 0) "${deg(h.angle)} / ${deg(h.angle2)}" else deg(h.angle)
+internal fun angles(h: Sharpening) = if (h.angle2 > 0) "${deg(h.angle)} / ${deg(h.angle2)}" else deg(h.angle)
 
 @Composable
-private fun date(at: Long) = DateFormat.getDateFormat(LocalContext.current).format(Date(at))
+internal fun date(at: Long) = DateFormat.getDateFormat(LocalContext.current).format(Date(at))
 
 @Composable
-private fun title(k: Knife) = if (k.own) k.name else stringResource(k.title)
+internal fun title(k: Knife) = if (k.own) k.name else stringResource(k.title)
 
 /** «20°», але «17,5°». */
 @Composable
@@ -83,25 +81,18 @@ fun KnifeList(m: Meter) {
     var files by rememberSaveable { mutableStateOf(false) }
     var editedId by rememberSaveable { mutableStateOf<String?>(null) }
     val k = m.knife
-    OutlinedButton(
-        { open = true }, Modifier.fillMaxWidth().height(48.dp),
-        shape = MaterialTheme.shapes.large, contentPadding = PaddingValues(start = 16.dp, end = 12.dp),
-    ) {
+    Row(Modifier.fillMaxWidth().clickable { open = true }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             if (k != null) title(k) else stringResource(R.string.knife_custom),
-            Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
-        // окремо від назви: довга назва обрізається, кут видно завжди
-        if (k != null) Text(
-            angles(k), Modifier.padding(horizontal = 8.dp),
-            style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface,
-        )
+        if (k?.uneven == true) Text(angles(k), Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.titleMedium)
         Icon(painterResource(R.drawable.ic_drop_down), stringResource(R.string.knife_list))
     }
-    if (open) Dialog({ open = false }) {
-        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-            Column(Modifier.width(420.dp).padding(vertical = 8.dp)) {
+    if (open || files || editing) Pin(m)
+    if (open) Dialog({ open = false }, DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column(Modifier.widthIn(max = 420.dp).padding(vertical = 8.dp)) {
                 Row(Modifier.padding(start = 24.dp, end = 12.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.knife_list), Modifier.weight(1f),
@@ -219,24 +210,33 @@ internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target, prefil
                 }
                 val scroll = rememberScrollState()
                 Column(Modifier.scrollbar(scroll, MaterialTheme.colorScheme.primary).verticalScroll(scroll).padding(horizontal = 20.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val thin = narrow()
+                    val nameField = @Composable { mod: Modifier ->
                         OutlinedTextField(
-                            name, { name = it.take(KNIFE_NAME_MAX) }, Modifier.weight(1f), singleLine = true,
+                            name, { name = it.take(KNIFE_NAME_MAX) }, mod, singleLine = true,
                             label = { Text(stringResource(R.string.own_name), maxLines = 1) },
                             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                         )
-                        AngleField(if (uneven) R.string.cmp_side1 else R.string.own_angle, angle, a == null, if (uneven) 120 else 150) { angle = it }
-                        if (uneven) AngleField(R.string.cmp_side2, angle2, b == null, 120) { angle2 = it }
                     }
-                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        FilterChip(single, { single = !single; if (single) uneven = false }, { Text(stringResource(R.string.own_single), maxLines = 1) })
-                        FilterChip(uneven, { uneven = !uneven; if (uneven) single = false }, { Text(stringResource(R.string.own_uneven), maxLines = 1) })
-                        Spacer(Modifier.weight(1f))
+                    if (thin) nameField(Modifier.fillMaxWidth())
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (!thin) nameField(Modifier.weight(1f))
+                        val w = if (thin) Modifier.weight(1f) else Modifier.width(if (uneven) 120.dp else 150.dp)
+                        AngleField(if (uneven) R.string.cmp_side1 else R.string.own_angle, angle, a == null, w) { angle = it }
+                        if (uneven) AngleField(R.string.cmp_side2, angle2, b == null, w) { angle2 = it }
+                    }
+                    val remove = @Composable {
                         if (k != null) TextButton(
                             // видалення не скасувати, тому другий дотик – підтвердження
                             { if (sure) { m.deleteOwn(k.id); onClose() } else sure = true },
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                         ) { Text(stringResource(if (sure) R.string.own_delete_sure else R.string.own_delete), maxLines = 1) }
+                    }
+                    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        FilterChip(single, { single = !single; if (single) uneven = false }, { Text(stringResource(R.string.own_single), maxLines = 1) })
+                        FilterChip(uneven, { uneven = !uneven; if (uneven) single = false }, { Text(stringResource(R.string.own_uneven), maxLines = 1) })
+                        Spacer(Modifier.weight(1f))
+                        if (!thin) remove()
                     }
                     OutlinedTextField(
                         note, { note = it.take(NOTE_MAX) }, Modifier.fillMaxWidth(), maxLines = 3,
@@ -261,6 +261,7 @@ internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target, prefil
                             Icon(painterResource(R.drawable.ic_close), stringResource(R.string.own_forget, date(h.at)), Modifier.size(18.dp))
                         }
                     }
+                    if (thin) remove()
                 }
             }
         }
@@ -268,8 +269,8 @@ internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target, prefil
 }
 
 @Composable
-private fun AngleField(label: Int, value: String, bad: Boolean, width: Int, onChange: (String) -> Unit) = OutlinedTextField(
-    value, { onChange(it.take(5)) }, Modifier.width(width.dp), singleLine = true, isError = bad,
+private fun AngleField(label: Int, value: String, bad: Boolean, modifier: Modifier, onChange: (String) -> Unit) = OutlinedTextField(
+    value, { onChange(it.take(5)) }, modifier, singleLine = true, isError = bad,
     label = { Text(stringResource(label), maxLines = 1) }, suffix = { Text("°") },
     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
 )

@@ -1,13 +1,12 @@
 package io.github.vlgook.knifeangle
 
 import android.text.format.DateFormat
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -25,7 +25,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -35,9 +34,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,8 +56,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
@@ -73,57 +75,98 @@ internal fun number(v: Double): String =
 @Composable
 internal fun deg(v: Double): String = "${number(v)}°"
 
+/** Доки видно цей елемент, головний екран не перемикається на вимірювання сам. */
+@Composable
+internal fun Pin(m: Meter) = DisposableEffect(Unit) { m.pin(); onDispose { m.unpin() } }
+
+/** Вузьке вікно (телефон вертикально): поля й кнопки стають одне під одним. */
+@Composable
+internal fun narrow() = LocalConfiguration.current.screenWidthDp < 520
+
+/** Вертикально – головний екран, горизонтально – вимірювання. */
 @Composable
 fun MeterScreen(m: Meter) {
-    var help by rememberSaveable { mutableStateOf(false) }
-    m.captured?.let { CapturedDialog(m, it) }
-    if (help) {
-        HelpScreen { help = false }
-        return
+    val wide = LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
+    var shown by remember { mutableStateOf(m.measuring) }
+    LaunchedEffect(m.measuring, wide) {
+        // чекаємо на поворот, щоб новий екран не блимнув у старому положенні; на розділеному екрані повороту не буде
+        if (m.measuring != wide) delay(500)
+        shown = m.measuring
     }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Row(
-            Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            GaugeCard(m, Modifier.weight(1f).fillMaxHeight())
-            Controls(m, Modifier.weight(1.12f).fillMaxHeight()) { help = true }
+    m.captured?.let { CapturedDialog(m, it) }
+    if (shown) Measure(m) else HomeScreen(m)
+}
+
+/** Лише те, що треба бачити, крутячи напрямну: число, куди рухати, шкала. */
+@Composable
+private fun Measure(m: Meter) {
+    BackHandler { m.closeMeter() }
+    val angle = m.angle
+    val hit = angle != null && !m.zeroing && !m.reversed && within(angle - m.target, m.tolerance)
+    val scheme = MaterialTheme.colorScheme
+    val bg by animateColorAsState(if (hit) scheme.primaryContainer else scheme.background, label = "bg")
+    Surface(Modifier.fillMaxSize(), color = bg, contentColor = if (hit) scheme.onPrimaryContainer else scheme.onBackground) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp, vertical = 6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton({ m.closeMeter() }) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
+                SideSwitch(m)
+                Text(
+                    listOfNotNull(stringResource(R.string.goal, deg(m.target)), m.knife?.let { title(it) }).joinToString(" · "),
+                    Modifier.weight(1f).padding(horizontal = 8.dp), style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                TableLine(m)
+            }
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1.15f).padding(start = 8.dp).verticalScroll(rememberScrollState())) {
+                    val guiding = angle != null && angle >= 2 && !m.reversed && !m.zeroing && !m.capturing
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (angle != null) deg(angle) else "–",
+                            // розмір не залежить від шрифту телефона: число й так велике, а поруч має вміститися стрілка
+                            fontSize = with(LocalDensity.current) { 84.dp.toSp() }, lineHeight = with(LocalDensity.current) { 90.dp.toSp() },
+                            fontWeight = FontWeight.Medium, maxLines = 1,
+                            style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
+                        )
+                        if (guiding && angle != null) Arrow(m.target - angle, hit, Modifier.padding(start = 16.dp).size(60.dp))
+                    }
+                    if (guiding && angle != null) Text(stringResource(R.string.home_full, deg(m.full(angle))), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        advice(m), Modifier.padding(top = 4.dp),
+                        style = if (guiding) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
+                    )
+                }
+                Fan(angle, m.target, m.tolerance, hit, Modifier.weight(1f).fillMaxHeight())
+            }
+            MeasureButtons(m)
         }
     }
 }
 
 @Composable
-private fun GaugeCard(m: Meter, modifier: Modifier) {
-    val angle = m.angle
-    val hit = angle != null && !m.zeroing && !m.reversed && within(angle - m.target, m.tolerance)
-    val scheme = MaterialTheme.colorScheme
-    val bg by animateColorAsState(if (hit) scheme.primaryContainer else scheme.surfaceContainer, label = "bg")
-    val fg = if (hit) scheme.onPrimaryContainer else scheme.onSurface
+private fun MeasureButtons(m: Meter) {
+    val wide = Modifier.fillMaxWidth().height(52.dp)
+    if (m.zeroing || m.capturing) Button({ m.cancel() }, wide) {
+        CircularProgressIndicator(
+            Modifier.padding(end = 12.dp).size(20.dp), color = LocalContentColor.current, strokeWidth = 2.dp,
+        )
+        ButtonText(R.string.hold_still)
+    } else if (m.table == null) Button({ m.zero() }, wide, enabled = m.hasSensor) { ButtonText(R.string.zero) }
+    else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val half = Modifier.weight(1f).height(52.dp)
+        val pad = PaddingValues(horizontal = 10.dp)
+        FilledTonalButton({ m.zero() }, half, contentPadding = pad) { ButtonText(R.string.zero_short) }
+        Button({ m.capture() }, half, enabled = (m.angle ?: 0.0) >= 5 && !m.reversed, contentPadding = pad) { ButtonText(R.string.capture) }
+    }
+}
 
-    Surface(modifier, shape = MaterialTheme.shapes.extraLarge, color = bg, contentColor = fg) {
-        Box(Modifier.fillMaxSize().padding(20.dp)) {
-            Fan(angle, m.target, m.tolerance, hit, Modifier.fillMaxSize())
-            Column {
-                Text(
-                    if (angle != null) deg(angle) else "–",
-                    // розмір не залежить від шрифту телефона: число й так велике, а поруч має вміститися стрілка
-                    fontSize = with(LocalDensity.current) { 60.dp.toSp() }, lineHeight = with(LocalDensity.current) { 62.dp.toSp() }, fontWeight = FontWeight.Medium,
-                    style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
-                )
-                if (angle != null) {
-                    Text(stringResource(R.string.per_side), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        stringResource(R.string.full_angle, deg(m.full(angle))),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                }
-            }
-            if (angle != null && angle >= 2 && !m.reversed && !m.zeroing && !m.capturing)
-                Arrow(m.target - angle, hit, Modifier.align(Alignment.TopEnd).padding(top = 6.dp).size(52.dp))
-        }
+/** Ніж із різними кутами: яку сторону точимо, дотик перемикає. */
+@Composable
+internal fun SideSwitch(m: Meter) {
+    if (m.knife?.uneven != true) return
+    Row(Modifier.clickable { m.chooseSide(!m.second) }.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(if (m.second) R.string.cmp_side2 else R.string.cmp_side1), style = MaterialTheme.typography.titleMedium)
+        Icon(painterResource(R.drawable.ic_swap), stringResource(R.string.side_swap), Modifier.padding(start = 2.dp).size(20.dp))
     }
 }
 
@@ -193,87 +236,6 @@ private fun Fan(angle: Double?, target: Double, tolerance: Double, hit: Boolean,
 }
 
 @Composable
-private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
-    var signals by rememberSaveable { mutableStateOf(false) }
-    var stone by rememberSaveable { mutableStateOf(false) }
-    if (signals) SignalsDialog(m) { signals = false }
-    if (stone) StoneDialog(m) { stone = false }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.app_name),
-                Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1,
-            )
-            val loud = m.sound || m.vibration || m.voice
-            IconButton({ signals = true }) {
-                Icon(painterResource(if (loud) R.drawable.ic_sound else R.drawable.ic_sound_off), stringResource(R.string.signals))
-            }
-            IconButton({ stone = true }) { Icon(painterResource(R.drawable.ic_stone), stringResource(R.string.stone)) }
-            IconButton(onHelp) { Icon(painterResource(R.drawable.ic_help), stringResource(R.string.help)) }
-        }
-
-        // підказка поза прокруткою: її має бути видно на будь-якому екрані
-        Column {
-            Text(advice(m), style = MaterialTheme.typography.bodyLarge,
-                // місце на два рядки, щоб розкладка не стрибала; зі збільшеним шрифтом його бракує
-                minLines = if (LocalConfiguration.current.fontScale > 1.15f) 1 else 2)
-            TableLine(m)
-        }
-
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    if (m.knife?.uneven == true) Row(
-                        Modifier.clickable { m.chooseSide(!m.second) }, verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            stringResource(if (m.second) R.string.cmp_side2 else R.string.cmp_side1),
-                            style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
-                        )
-                        Icon(
-                            painterResource(R.drawable.ic_swap), stringResource(R.string.side_swap),
-                            Modifier.padding(start = 2.dp).size(20.dp), tint = MaterialTheme.colorScheme.primary,
-                        )
-                    } else Text(stringResource(R.string.target), style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        stringResource(R.string.target_full, deg(m.fullTarget)),
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                FilledTonalIconButton({ m.changeTarget(-0.5) }) {
-                    Icon(painterResource(R.drawable.ic_minus), stringResource(R.string.less))
-                }
-                Text(
-                    deg(m.target), Modifier.widthIn(min = 76.dp),
-                    style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, maxLines = 1,
-                )
-                FilledTonalIconButton({ m.changeTarget(0.5) }) {
-                    Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.more))
-                }
-            }
-            KnifeList(m)
-        }
-
-        val wide = Modifier.fillMaxWidth().height(52.dp)
-        if (m.zeroing || m.capturing) Button({ m.cancel() }, wide) {
-            CircularProgressIndicator(
-                Modifier.padding(end = 12.dp).size(20.dp), color = LocalContentColor.current, strokeWidth = 2.dp,
-            )
-            ButtonText(R.string.hold_still)
-        } else if (m.table == null) Button({ m.zero() }, wide, enabled = m.hasSensor) { ButtonText(R.string.zero) }
-        else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val half = Modifier.weight(1f).height(52.dp)
-            val pad = PaddingValues(horizontal = 10.dp)
-            FilledTonalButton({ m.zero() }, half, contentPadding = pad) { ButtonText(R.string.zero_short) }
-            Button({ m.capture() }, half, enabled = (m.angle ?: 0.0) >= 5 && !m.reversed, contentPadding = pad) { ButtonText(R.string.capture) }
-        }
-    }
-}
-
-@Composable
 private fun ButtonText(text: Int) = Text(stringResource(text), style = MaterialTheme.typography.titleMedium, maxLines = 1)
 
 @Composable
@@ -295,7 +257,7 @@ private fun advice(m: Meter): String {
 }
 
 @Composable
-private fun TableLine(m: Meter) {
+internal fun TableLine(m: Meter) {
     val table = m.table
     val tilt = m.tilt
     val side = m.side1
@@ -312,7 +274,7 @@ private fun TableLine(m: Meter) {
     val text = if (table != null) {
         val time = DateFormat.getTimeFormat(LocalContext.current).format(Date(m.tableAt))
         stringResource(R.string.table_line, deg(abs(table)), time)
-    } else if (tilt != null) stringResource(R.string.tilt_line, deg(abs(tilt)))
+    } else if (tilt != null && m.measuring) stringResource(R.string.tilt_line, deg(abs(tilt)))
     else return
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }

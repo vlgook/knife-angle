@@ -33,7 +33,7 @@ import kotlin.math.abs
 fun CapturedDialog(m: Meter, v: Double) {
     var saving by rememberSaveable { mutableStateOf(false) }
     val first = if (m.single) null else m.side1
-    val record = { m.recordSharpening(v); m.rememberSide(null); m.closeCaptured() }
+    val record = { m.recordSharpening(v); m.rememberSide(null); m.closeCaptured(); m.closeMeter() }
     if (saving) {
         // дві помітно різні сторони зберігаємо як різні кути, інакше – їхнє середнє
         val even = first == null || within(first - v, TOLERANCE)

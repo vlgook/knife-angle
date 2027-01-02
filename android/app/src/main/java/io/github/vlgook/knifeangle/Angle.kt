@@ -40,6 +40,33 @@ fun edgeDown(x: Double, y: Double, z: Double): Int {
 
 fun otherEdge(rod: Int, table: Int): Boolean = rod * table < 0
 
+/**
+ * Телефон узяли вертикально чи поставили на ребро. Повертає true (на ребрі) або false (вертикально)
+ * один раз, коли нове положення протрималося [holdMs], інакше null. Телефон плазом нічого не змінює.
+ * Саме зміна, а не положення: після кнопки «Міряти» телефон ще в руці, і екран не має стрибати назад.
+ */
+class Posture(private val holdMs: Long = 600) {
+    private var known: Boolean? = null
+    private var next: Boolean? = null
+    private var since = 0L
+
+    fun update(tMs: Long, x: Double, y: Double, z: Double): Boolean? {
+        val p = onEdge(x, y, z)
+        if (p == null || p == known) { next = null; return null }
+        if (p != next) { next = p; since = tMs }
+        if (tMs - since < holdMs) return null
+        known = p
+        next = null
+        return p
+    }
+}
+
+/** На стрижні ребро нахилене щонайбільше на 40° плюс площадка, тому до 49° вважаємо, що телефон на ребрі. */
+private fun onEdge(x: Double, y: Double, z: Double): Boolean? {
+    val g = sqrt(x * x + y * y + z * z).coerceAtLeast(1e-6)
+    return if (abs(x) > 0.65 * g) true else if (y > 0.4 * g && y > 2 * abs(x)) false else null
+}
+
 /** Згладжування датчика: середнє за останні [windowMs] і ознака, що телефон лежить нерухомо. */
 class Level(private val windowMs: Long = 800) {
     private class S(val t: Long, val x: Double, val y: Double, val z: Double, val e: Double)

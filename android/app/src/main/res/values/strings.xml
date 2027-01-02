@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Knife Angle</string>
-    <string name="per_side">per side</string>
-    <string name="full_angle">%1$s inclusive</string>
-    <string name="target">Target per side</string>
-    <string name="target_full">%1$s inclusive</string>
     <string name="less">Half a degree less</string>
     <string name="more">Half a degree more</string>
     <string name="sound">Sound</string>
@@ -107,7 +103,6 @@
     <string name="voice_down">Down %1$s</string>
     <string name="voice_half">half a degree</string>
     <string name="voice_one_and_half">1.5 degrees</string>
-    <string name="stone">Different stone</string>
     <string name="stone_old">Old stone</string>
     <string name="stone_new">New stone</string>
     <string name="mm">mm</string>
@@ -119,7 +114,7 @@
     <string name="cap_record">Sharpened: %1$s</string>
     <string name="done_line">sharpened %1$s, %2$s</string>
     <string name="help_more_title">Signals, stone and log</string>
-    <string name="help_more">Signals: the speaker icon at the top. Sound, vibration, voice and the parking sensor, which beeps faster near the target. The tolerance is there too: ±0.5°, ±1° or ±2°.\n\nDifferent stone: the stone icon next to it. Enter the thickness of the old and the new stone to see how far to move the guide on a vertical post. To skip the typing, add your stones to the list: then just tap the one you are fitting.\n\nThe voice says “up 2 degrees” while you turn the guide and cannot see the screen.\n\nLog: pick a knife of your own, capture the angle and tap Sharpened. The last sharpening appears under its name in the list, the rest are in the knife card behind the pencil. There is room for a note too. Stones from the list that you fitted are logged by themselves.\n\nFile: the disk icon in the knife list. It saves knives, sharpenings and stones, to move them to another phone or share them.</string>
+    <string name="help_more">Two screens: upright for the knife, stone and log, sideways for measuring. Stand the phone on its edge or hold it upright and the screen switches by itself. The Measure button does the same.\n\nSignals: the speaker icon at the top. Sound, vibration, voice and the parking sensor, which beeps faster near the target. The tolerance is there too: ±0.5°, ±1° or ±2°.\n\nDifferent stone: the Stone on the rod card. Enter the thickness of the old and the new stone to see how far to move the guide on a vertical post. To skip the typing, add your stones to the list: then just tap the one you are fitting.\n\nThe voice says “up 2 degrees” while you turn the guide and cannot see the screen.\n\nLog: pick a knife of your own, capture the angle and tap Sharpened. The last sharpening appears under its name in the list, the rest are in the knife card behind the pencil. There is room for a note too. Stones from the list that you fitted are logged by themselves.\n\nFile: the disk icon in the knife list. It saves knives, sharpenings and stones, to move them to another phone or share them.</string>
     <string name="help_privacy_title">Your data stays with you</string>
     <string name="help_privacy">The app collects no personal data. No ads, no accounts, no analytics. Knives, stones, angles and sharpening dates stay on the phone, and in your own Android backup if it is on.\n\nThe internet is used for one thing: to ask GitHub whether there is a new version and download it.</string>
     <plurals name="voice_whole">
@@ -167,4 +162,12 @@
     <string name="cap_stones">Stones: %1$s</string>
     <string name="file_stones_saved">Stones: %1$d.</string>
     <string name="file_stones_loaded">Stones added: %1$d.</string>
+    <string name="goal">Target %1$s</string>
+    <string name="home_full">per side, inclusive %1$s</string>
+    <string name="home_stone">Stone on the rod</string>
+    <string name="stone_none">Not chosen</string>
+    <string name="home_last">Last sharpening</string>
+    <string name="home_none">Nothing logged yet</string>
+    <string name="measure">Measure</string>
+    <string name="home_hint">Stand the phone on its long edge on the table and the gauge opens by itself.</string>
 </resources>

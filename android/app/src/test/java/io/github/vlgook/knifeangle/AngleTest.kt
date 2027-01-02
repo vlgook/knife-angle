@@ -211,4 +211,28 @@ class AngleTest {
         assertFalse(within(2.06, 2.0)); assertFalse(within(-0.56, 0.5))   // 2,1 і 0,6
         assertEquals(1, Run(TargetSignal(2.0)).hold(22.0004, 1000))
     }
+
+    private fun Posture.hold(from: Long, x: Double, y: Double, z: Double) =
+        (from..from + 1000 step 100).mapNotNull { update(it, x, y, z) }
+
+    @Test fun postureSwitchesOnce() {
+        val p = Posture()
+        assertEquals(listOf(false), p.hold(0, 0.0, 9.2, 3.4))
+        // плазом і знову в руці: нічого не сталося
+        assertEquals(emptyList<Boolean>(), p.hold(2000, 0.0, 0.5, 9.8))
+        assertEquals(emptyList<Boolean>(), p.hold(4000, 0.5, 8.0, 5.0))
+        assertEquals(listOf(true), p.hold(6000, 9.75, -1.0, 0.0))
+        // крутий стрижень, 46° до горизонту, на будь-якому ребрі
+        assertEquals(emptyList<Boolean>(), p.hold(8000, -6.8, 7.0, 0.0))
+        assertEquals(listOf(false), p.hold(10000, 0.0, 9.8, 0.0))
+    }
+
+    @Test fun postureIgnoresShortTurn() {
+        val p = Posture()
+        p.hold(0, 0.0, 9.8, 0.0)
+        assertEquals(null, p.update(2000, 9.8, 0.0, 0.0))
+        assertEquals(null, p.update(2400, 9.8, 0.0, 0.0))
+        assertEquals(null, p.update(2700, 0.0, 9.8, 0.0))
+        assertEquals(null, p.update(2900, 9.8, 0.0, 0.0))
+    }
 }
