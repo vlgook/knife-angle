@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -21,7 +20,7 @@ val appVersionCode = appVersion.split(".").map { it.toInt() }.let { p ->
 
 android {
     namespace = "io.github.vlgook.knifeangle"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "io.github.vlgook.knifeangle"
