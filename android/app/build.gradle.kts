@@ -70,4 +70,6 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel:2.8.7")
     testImplementation("junit:junit:4.13.2")
+    // у звичайних тестах org.json від Android порожній
+    testImplementation("org.json:json:20240303")
 }

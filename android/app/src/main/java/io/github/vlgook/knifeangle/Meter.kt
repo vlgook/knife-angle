@@ -100,11 +100,30 @@ class Meter(context: Context) : SensorEventListener {
 
     val single get() = knife?.single == true
 
-    /** Повний кут: сума двох сторін, а доки виміряно одну – подвоєний. Одна фаска – лише сам кут. */
-    fun full(angle: Double) = if (single) angle else angle + (side1 ?: angle)
+    /** Ніж із різними кутами сторін: зараз точимо другу. */
+    var second by mutableStateOf(false)
+        private set
 
-    /** Кут на сторону для запису: середнє, якщо виміряно обидві. */
-    fun perSide(angle: Double) = if (single) angle else full(angle) / 2
+    /** Повний кут: сума двох сторін, а доки другу не виміряно, беремо її ціль. Одна фаска – лише сам кут. */
+    fun full(angle: Double): Double {
+        val k = knife
+        return when {
+            single -> angle
+            side1 != null -> angle + (side1 ?: 0.0)
+            k != null && k.uneven -> angle + (if (second) k.angle else k.angle2)
+            else -> angle * 2
+        }
+    }
+
+    val fullTarget get() = knife?.full ?: (target * 2)
+
+    /** Перейти на іншу сторону ножа з різними кутами. */
+    fun chooseSide(two: Boolean) {
+        val k = knife?.takeIf { it.uneven } ?: return
+        second = two
+        target = if (two) k.angle2 else k.angle
+        saveTarget()
+    }
 
     val angle: Double?
         get() {
@@ -126,7 +145,7 @@ class Meter(context: Context) : SensorEventListener {
             table = prefs.getFloat("table", 0f).toDouble()
             tableAt = prefs.getLong("tableAt", 0L)
         }
-        if (prefs.contains("side1")) side1 = prefs.getFloat("side1", 0f).toDouble()
+        if (prefs.contains("side1")) { side1 = prefs.getFloat("side1", 0f).toDouble(); chooseSide(true) }
         forgetOld()
     }
 
@@ -184,6 +203,7 @@ class Meter(context: Context) : SensorEventListener {
         prefs.edit().apply {
             if (v != null) putFloat("side1", v.toFloat()).putLong("side1At", System.currentTimeMillis()) else remove("side1")
         }.apply()
+        chooseSide(v != null)
     }
 
     fun changeTarget(step: Double) {
@@ -193,34 +213,49 @@ class Meter(context: Context) : SensorEventListener {
     }
 
     fun choose(k: Knife) {
+        // перша сторона була від іншого ножа
+        if (k.id != knife?.id && side1 != null) rememberSide(null)
         target = k.angle
+        second = false
         knife = k
         saveTarget()
+        // картку могли змінити посеред роботи з другою стороною
+        if (side1 != null) chooseSide(true)
     }
 
-    /** Додати свій ніж або змінити наявний з номером [id]; він одразу стає вибраним. */
-    fun saveOwn(id: String?, name: String, angle: Double, single: Boolean) {
-        if (id == null && ownKnives.size >= OWN_KNIVES_MAX) return
-        val old = ownKnives.find { it.id == id }
-        val k = old?.copy(angle = angle, name = name, single = single)
-            ?: Knife("own${System.currentTimeMillis()}", angle, name = name, single = single)
-        ownKnives = if (old == null) ownKnives + k else ownKnives.map { if (it.id == id) k else it }
-        saveOwnKnives(prefs, ownKnives)
+    /** Додати свій ніж або змінити наявний із тим самим номером; він одразу стає вибраним. */
+    fun saveOwn(k: Knife) {
+        val known = ownKnives.any { it.id == k.id }
+        if (!known && ownKnives.size >= OWN_KNIVES_MAX) return
+        putOwn(if (known) ownKnives.map { if (it.id == k.id) k else it } else ownKnives + k)
         choose(k)
     }
 
-    /** Записати заточку вибраного свого ножа: сьогодні, під кутом [angle]. */
-    fun recordSharpening(angle: Double) {
-        val k = knife?.takeIf { it.own }?.copy(doneAt = System.currentTimeMillis(), doneAngle = angle) ?: return
-        ownKnives = ownKnives.map { if (it.id == k.id) k else it }
-        saveOwnKnives(prefs, ownKnives)
+    private fun putOwn(list: List<Knife>) {
+        ownKnives = list
+        saveOwnKnives(prefs, list)
+    }
+
+    /** Записати заточку вибраного свого ножа: сьогодні, під кутом [v]; якщо виміряно обидві сторони, то з обома. */
+    fun recordSharpening(v: Double) {
+        val first = if (single) null else side1
+        val now = System.currentTimeMillis()
+        val k = knife?.takeIf { it.own }
+            ?.sharpened(if (first != null) Sharpening(now, first, v) else Sharpening(now, v)) ?: return
+        putOwn(ownKnives.map { if (it.id == k.id) k else it })
         knife = k
+    }
+
+    fun importKnives(file: List<Knife>): Merged {
+        val r = mergeKnives(ownKnives, file)
+        putOwn(r.knives)
+        knife?.let { k -> if (k.own) knife = r.knives.find { it.id == k.id } }
+        return r
     }
 
     /** Ціль лишається, але вже як «Свій кут». */
     fun deleteOwn(id: String) {
-        ownKnives = ownKnives.filter { it.id != id }
-        saveOwnKnives(prefs, ownKnives)
+        putOwn(ownKnives.filter { it.id != id })
         if (knife?.id == id) { knife = null; saveTarget() }
     }
 

@@ -39,7 +39,7 @@ import androidx.compose.ui.window.DialogProperties
 import kotlin.math.abs
 
 @Composable
-private fun Window(onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun Window(onClose: () -> Unit, content: @Composable () -> Unit) {
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             Modifier.padding(16.dp).widthIn(max = 520.dp),

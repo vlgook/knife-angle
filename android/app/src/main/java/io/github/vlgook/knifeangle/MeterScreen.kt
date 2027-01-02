@@ -226,9 +226,20 @@ private fun Controls(m: Meter, modifier: Modifier, onHelp: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.target), style = MaterialTheme.typography.titleSmall)
+                    if (m.knife?.uneven == true) Row(
+                        Modifier.clickable { m.chooseSide(!m.second) }, verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            stringResource(if (m.second) R.string.cmp_side2 else R.string.cmp_side1),
+                            style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                        )
+                        Icon(
+                            painterResource(R.drawable.ic_swap), stringResource(R.string.side_swap),
+                            Modifier.padding(start = 2.dp).size(20.dp), tint = MaterialTheme.colorScheme.primary,
+                        )
+                    } else Text(stringResource(R.string.target), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        stringResource(R.string.target_full, deg(if (m.single) m.target else m.target * 2)),
+                        stringResource(R.string.target_full, deg(m.fullTarget)),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
