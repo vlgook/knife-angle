@@ -53,7 +53,8 @@ tap "Більше на пів" 6b-pocket; sleep 1; shot 6b-custom
 # свої ножі: додати, побачити в списку, змінити, видалити
 tap "Свій кут" 6b-custom; sleep 1; shot 6f-list; tap "Додати свій" 6f-list; sleep 1; shot 6g-new
 tap "Назва ножа" 6g-new; sleep 2; adb shell input text Santoku; sleep 1; shot 6h-typed
-tap "Одна фаска" 6h-typed; sleep 1; tap "Зберегти" 6h-typed; sleep 1; shot 6i-saved
+# «Одна фаска» нижче, під клавіатурою: спершу ховаємо її
+adb shell input keyevent BACK; sleep 1; shot 6h-done; tap "Одна фаска" 6h-done; sleep 1; tap '"Зберегти"' 6h-done; sleep 1; shot 6i-saved
 need 6i-saved "повний 18,0°" "Одна фаска: повний кут подвоєно"
 # журнал: зафіксувати кут і записати заточку до свого ножа
 tap "Зафіксувати" 6i-saved; sleep 3; shot 6i-record; need 6i-record "Заточено: Santoku" "Немає запису заточки"
@@ -95,11 +96,12 @@ tilt 7; tilt 8; tilt 9; shot 6t-pacing
 tap "Сигнали" 6s-main; sleep 1; tap "±0,5°" 6t-signals; tap "Парктронік" 6t-signals; sleep 1; tap "Готово" 6t-chosen; tilt 14
 # видалений ніж повертається з файлу; далі даємо йому різні кути сторін: 18° і 23°
 tap "Свій кут" 6s-main; sleep 1; shot 6v-list; tap "Файл ножів" 6v-list; sleep 1; shot 6v-file; tap "Завантажити" 6v-file; sleep 5; shot 6v-open
-tap "nozhi-" 6v-open; sleep 4; shot 6v-loaded; need 6v-loaded "Додано ножів: 1" "Ножі не завантажилися з файлу"
+# назва файлу наполовину за краєм екрана, тому торкаємося самої плитки
+adb shell input tap 388 810; sleep 4; shot 6v-loaded; need 6v-loaded "Додано ножів: 1" "Ножі не завантажилися з файлу"
 tap "Готово" 6v-loaded; sleep 1; tap "Свій кут" 6s-main; sleep 1; shot 6v-list2; need 6v-list2 "Santoku" "Ножа з файлу немає у списку"
 tap "Змінити" 6v-list2; sleep 1; shot 6w-edit; tap "Різні кути" 6w-edit; sleep 1; shot 6w-uneven
-tap "Сторона 2" 6w-uneven; sleep 2; adb shell input keyevent MOVE_END DEL DEL DEL DEL; adb shell input text 23; sleep 1; shot 6w-typed
-tap '"Зберегти"' 6w-typed; sleep 2; shot 6w-side1; need 6w-side1 "повний 41,0°" "Різні кути: неправильний повний кут"
+tap "Сторона 2" 6w-uneven; sleep 2; adb shell input keyevent MOVE_END DEL DEL DEL DEL; adb shell input text 23; sleep 1; shot 6w-typed; adb shell input keyevent BACK; sleep 1; shot 6w-done
+tap '"Зберегти"' 6w-done; sleep 2; shot 6w-side1; need 6w-side1 "повний 41,0°" "Різні кути: неправильний повний кут"
 tap "Сторона 1" 6w-side1; sleep 1; shot 6w-side2; need 6w-side2 "23,0°" "Ціль не перейшла на другу сторону"
 adb shell wm size 1159x2576; adb shell wm density 474; sleep 3; shot 6c-his-screen
 # вузький екран 640×360 dp, потім ще й збільшений шрифт
