@@ -31,6 +31,19 @@ class Meter(context: Context) : SensorEventListener {
     private val signal = TargetSignal()
     private val guide = VoiceGuide()
     private val pacer = Pacer()
+    private val posture = Posture()
+
+    /** Відкрито вимірювання (горизонтально), а не головний екран. */
+    var measuring by mutableStateOf(false)
+        private set
+    private var pins = 0
+
+    fun openMeter() { measuring = true }
+    fun closeMeter() { cancel(); measuring = false }
+
+    /** Доки відкрито вікно чи довідку, положення телефона екрана не перемикає. */
+    fun pin() { pins++ }
+    fun unpin() { pins-- }
     val speaker = Speaker(context)
 
     val hasSensor = accel != null
@@ -334,6 +347,8 @@ class Meter(context: Context) : SensorEventListener {
 
     override fun onSensorChanged(e: SensorEvent) {
         val now = SystemClock.elapsedRealtime()
+        if (pins == 0 && !zeroing && !capturing && captured == null)
+            posture.update(now, e.values[0].toDouble(), e.values[1].toDouble(), e.values[2].toDouble())?.let { measuring = it }
         level.add(now, e.values[0].toDouble(), e.values[1].toDouble(), e.values[2].toDouble())
         val v = level.value ?: return
         if (zeroing) {
@@ -352,6 +367,7 @@ class Meter(context: Context) : SensorEventListener {
         // крок 0,05°, щоб не перемальовувати екран через непомітні зміни
         tilt = (v * 20).roundToInt() / 20.0
         val z = table ?: return
+        if (!measuring) return // у руці телефон проходить через будь-які кути
         reversed = otherEdge(level.edge, tableEdge)
         if (capturing) {
             if (level.settled) {

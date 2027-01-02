@@ -50,11 +50,17 @@ internal fun Window(onClose: () -> Unit, content: @Composable () -> Unit) {
 @Composable
 fun SignalsDialog(m: Meter, onClose: () -> Unit) = Window(onClose) {
     Text(stringResource(R.string.signals), style = MaterialTheme.typography.titleLarge)
-    Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+    val thin = narrow()
+    if (thin) {
+        Toggle(R.string.sound, m.sound, Modifier.fillMaxWidth()) { m.toggleSound() }
+        Toggle(R.string.vibration, m.vibration, Modifier.fillMaxWidth()) { m.toggleVibration() }
+        Toggle(R.string.pacing, m.pacing, Modifier.fillMaxWidth()) { m.togglePacing() }
+        Toggle(R.string.voice, m.voice, Modifier.fillMaxWidth()) { m.toggleVoice() }
+    } else Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
         Toggle(R.string.sound, m.sound, Modifier.weight(1f)) { m.toggleSound() }
         Toggle(R.string.vibration, m.vibration, Modifier.weight(1f)) { m.toggleVibration() }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+    if (!thin) Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
         Toggle(R.string.pacing, m.pacing, Modifier.weight(1f)) { m.togglePacing() }
         Toggle(R.string.voice, m.voice, Modifier.weight(1f)) { m.toggleVoice() }
     }
@@ -71,6 +77,9 @@ fun SignalsDialog(m: Meter, onClose: () -> Unit) = Window(onClose) {
                 label = { Text(if (t % 1.0 == 0.0) "±${t.toInt()}°" else "±${deg(t)}", maxLines = 1) },
             )
         }
+        if (!thin) TextButton(onClose) { Text(stringResource(R.string.cmp_done)) }
+    }
+    if (thin) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         TextButton(onClose) { Text(stringResource(R.string.cmp_done)) }
     }
 }

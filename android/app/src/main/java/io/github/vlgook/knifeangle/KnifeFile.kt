@@ -8,6 +8,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -37,6 +39,7 @@ import java.util.Locale
 private const val FILE_MAX = 1_000_000
 
 /** Ножі й камені у файл і назад. Місце вибирає системне вікно, тому дозвіл на файли не потрібен. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FileDialog(m: Meter, onClose: () -> Unit) {
     val context = LocalContext.current
@@ -72,7 +75,8 @@ fun FileDialog(m: Meter, onClose: () -> Unit) {
             message ?: stringResource(R.string.file_about), Modifier.padding(vertical = 8.dp),
             style = if (message != null) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // на вузькому екрані довгі підписи поруч не вміщаються
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = if (narrow()) 1 else 2) {
             FilledTonalButton(
                 { try { load.launch(arrayOf("*/*")) } catch (_: ActivityNotFoundException) { message = noPicker } },
                 Modifier.weight(1f),

@@ -83,7 +83,13 @@ fun HelpScreen(onClose: () -> Unit) {
 @Composable
 private fun HelpCard(title: Int, text: Int, picture: (DrawScope.() -> Unit)? = null) {
     Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainer) {
-        Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (narrow()) Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (picture != null) Canvas(Modifier.fillMaxWidth().aspectRatio(W / H)) {
+                scale(size.width / W, Offset.Zero) { picture() }
+            }
+            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
+        } else Row(Modifier.padding(20.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
             if (picture != null) Canvas(Modifier.weight(0.42f).aspectRatio(W / H)) {
                 scale(size.width / W, Offset.Zero) { picture() }
             }
