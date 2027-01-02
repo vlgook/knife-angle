@@ -122,11 +122,13 @@ private fun Measure(m: Meter) {
                 Column(Modifier.weight(1.15f).padding(start = 8.dp).verticalScroll(rememberScrollState())) {
                     val guiding = angle != null && angle >= 2 && !m.reversed && !m.zeroing && !m.capturing
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        val big = if (angle != null && angle >= 100.0) 68.dp else 84.dp
                         Text(
                             if (angle != null) deg(angle) else "–",
+                            Modifier.weight(1f, fill = false),
                             // розмір не залежить від шрифту телефона: число й так велике, а поруч має вміститися стрілка
-                            fontSize = with(LocalDensity.current) { 84.dp.toSp() }, lineHeight = with(LocalDensity.current) { 90.dp.toSp() },
-                            fontWeight = FontWeight.Medium, maxLines = 1,
+                            fontSize = with(LocalDensity.current) { big.toSp() }, lineHeight = with(LocalDensity.current) { (big + 6.dp).toSp() },
+                            fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false,
                             style = MaterialTheme.typography.displayLarge.copy(fontFeatureSettings = "tnum"),
                         )
                         if (guiding && angle != null) Arrow(m.target - angle, hit, Modifier.padding(start = 16.dp).size(60.dp))
@@ -210,6 +212,7 @@ private fun Fan(angle: Double?, target: Double, tolerance: Double, hit: Boolean,
         val pivot = Offset(6.dp.toPx(), size.height - labelH - 6.dp.toPx())
         val s45 = sin(Math.toRadians(FAN.toDouble())).toFloat()
         val r = min(size.width - pivot.x - 30.dp.toPx(), (pivot.y - labelH) / s45)
+        if (r <= 0f) return@Canvas
         fun at(deg: Float, k: Float): Offset {
             val a = Math.toRadians(deg.toDouble())
             return Offset(pivot.x + r * k * cos(a).toFloat(), pivot.y - r * k * sin(a).toFloat())
@@ -262,8 +265,6 @@ private fun advice(m: Meter): String {
 
 @Composable
 internal fun TableLine(m: Meter) {
-    val table = m.table
-    val tilt = m.tilt
     val side = m.side1
     if (side != null && !m.single) {
         Row(Modifier.clickable { m.rememberSide(null) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -275,20 +276,26 @@ internal fun TableLine(m: Meter) {
         }
         return
     }
+    val table = m.table
     val text = if (table != null) {
-        val time = DateFormat.getTimeFormat(LocalContext.current).format(Date(m.tableAt))
         // поруч із ціллю місця мало, час обнулення стоїть на головному екрані
         if (m.measuring) stringResource(R.string.table_short, deg(abs(table)))
-        else stringResource(R.string.table_line, deg(abs(table)), time)
-    } else if (tilt != null && m.measuring) stringResource(R.string.tilt_line, deg(abs(tilt)))
-    else return
+        else {
+            val time = DateFormat.getTimeFormat(LocalContext.current).format(Date(m.tableAt))
+            stringResource(R.string.table_line, deg(abs(table)), time)
+        }
+    } else if (m.measuring) {
+        val tilt = m.tilt ?: return
+        stringResource(R.string.tilt_line, deg(abs(tilt)))
+    } else return
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** Під час запуску: нова версія є на GitHub. */
 @Composable
-fun UpdateDialog(u: Updater) {
+fun UpdateDialog(u: Updater, m: Meter) {
     val r = u.release ?: return
+    Pin(m)
     val p = u.progress
     AlertDialog(
         onDismissRequest = {},

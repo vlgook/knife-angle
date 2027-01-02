@@ -56,7 +56,7 @@ fun HomeScreen(m: Meter) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(Modifier.padding(start = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.app_name), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 1)
-                val loud = m.sound || m.vibration || m.voice
+                val loud = m.sound || m.vibration || m.pacing || m.voice
                 IconButton({ signals = true }) {
                     Icon(painterResource(if (loud) R.drawable.ic_sound else R.drawable.ic_sound_off), stringResource(R.string.signals))
                 }

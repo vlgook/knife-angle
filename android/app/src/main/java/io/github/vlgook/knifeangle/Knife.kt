@@ -38,9 +38,13 @@ fun writeKnives(list: List<Knife>) = JSONArray().apply {
 /** Записи, у яких немає назви або кут поза межами, пропускаємо: файл могли правити руками. */
 fun readKnives(a: JSONArray): List<Knife> = (0 until a.length()).mapNotNull { a.optJSONObject(it) }.mapNotNull(::readKnife)
 
+private const val ID_MAX = 64
+
+private fun optStr(o: JSONObject, key: String): String = if (o.isNull(key)) "" else o.optString(key)
+
 private fun readKnife(o: JSONObject): Knife? {
-    val id = o.optString("id")
-    val name = o.optString("name").trim().take(KNIFE_NAME_MAX)
+    val id = optStr(o, "id").trim().take(ID_MAX)
+    val name = optStr(o, "name").trim().take(KNIFE_NAME_MAX)
     val angle = o.optDouble("full", 0.0) / 2
     if (id.isEmpty() || name.isEmpty() || STANDARD_KNIVES.any { it.id == id } || angle !in TARGET_MIN..TARGET_MAX) return null
     val list = o.optJSONArray("history")
@@ -50,14 +54,15 @@ private fun readKnife(o: JSONObject): Knife? {
     return Knife(
         id, angle, name = name, single = o.optBoolean("single"),
         angle2 = o.optDouble("angle2", 0.0).takeIf { it in TARGET_MIN..TARGET_MAX } ?: 0.0,
-        note = o.optString("note").take(NOTE_MAX),
+        note = optStr(o, "note").take(NOTE_MAX),
         history = history.filter { it.at > 0 && it.angle > 0 && it.angle < 90 && it.angle2 >= 0 && it.angle2 < 90 }
             .sortedByDescending { it.at }.take(HISTORY_MAX),
     )
 }
 
 private fun readNames(a: JSONArray?): List<String> = if (a == null) emptyList() else
-    (0 until a.length()).map { a.optString(it).trim().take(KNIFE_NAME_MAX + 6) }.filter { it.isNotEmpty() }.take(STONES_MAX)
+    (0 until a.length()).map { if (a.isNull(it)) "" else a.optString(it).trim().take(KNIFE_NAME_MAX + 6) }
+        .filter { it.isNotEmpty() }.take(STONES_MAX)
 
 fun loadStones(p: SharedPreferences): List<Stone> = try {
     readStones(JSONArray(p.getString("stones", "[]")))
@@ -72,11 +77,11 @@ fun writeStones(list: List<Stone>) = JSONArray().apply {
 }
 
 fun readStones(a: JSONArray): List<Stone> = (0 until a.length()).mapNotNull { a.optJSONObject(it) }.mapNotNull { o ->
-    val id = o.optString("id")
-    val name = o.optString("name").trim().take(KNIFE_NAME_MAX)
-    val mm = parseMm(o.optString("mm"))
+    val id = optStr(o, "id").trim().take(ID_MAX)
+    val name = optStr(o, "name").trim().take(KNIFE_NAME_MAX)
+    val mm = parseMm(optStr(o, "mm"))
     if (id.isEmpty() || name.isEmpty() || mm == null) null
-    else Stone(id, name, mm, parseGrit(o.optString("grit")) ?: 0)
+    else Stone(id, name, mm, parseGrit(optStr(o, "grit")) ?: 0)
 }
 
 fun backupToFile(b: Backup): String = JSONObject().put("app", "knife-angle").put("format", 1)

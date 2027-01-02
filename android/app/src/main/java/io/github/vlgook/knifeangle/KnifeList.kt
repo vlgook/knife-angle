@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import java.util.Date
+import java.util.UUID
 
 /** «12°» або «12° / 17°», якщо сторони різні. */
 @Composable
@@ -187,7 +188,7 @@ internal fun KnifeEditor(m: Meter, k: Knife?, prefill: Double = m.target, prefil
     val ok = a != null && b != null && name.isNotBlank()
     val save = {
         if (a != null && b != null && ok) {
-            m.saveOwn((k ?: Knife("own${System.currentTimeMillis()}", a)).copy(
+            m.saveOwn((k ?: Knife("own-${UUID.randomUUID()}", a)).copy(
                 name = name.trim(), angle = a, angle2 = b, single = single, note = note.trim(),
                 history = k?.history.orEmpty().filter { it.at !in removed },
             ))

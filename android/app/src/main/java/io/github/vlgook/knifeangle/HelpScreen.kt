@@ -21,6 +21,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -73,7 +74,7 @@ fun HelpScreen(onClose: () -> Unit) {
                         stringResource(R.string.version, BuildConfig.VERSION_NAME),
                         Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium,
                     )
-                    TextButton({ uri.openUri(AUTHOR_URL) }) { Text(stringResource(R.string.author)) }
+                    TextButton({ try { uri.openUri(AUTHOR_URL) } catch (_: Exception) {} }) { Text(stringResource(R.string.author)) }
                 }
             }
         }
@@ -119,12 +120,22 @@ private class Art(
 @Composable
 private fun rememberArt(): Art {
     val c = MaterialTheme.colorScheme
-    return Art(
-        rememberTextMeasurer(), c.onSurface, c.outline, c.onSurfaceVariant, c.tertiary, c.primaryContainer, c.primary, c.error,
-        deg(0.0), "20°", stringResource(R.string.pic_higher), stringResource(R.string.pic_lower),
-        stringResource(R.string.part_rod), stringResource(R.string.part_guide), stringResource(R.string.part_stone),
-        stringResource(R.string.part_table), stringResource(R.string.part_knife), stringResource(R.string.part_post),
-    )
+    val measurer = rememberTextMeasurer()
+    val zero = deg(0.0)
+    val higher = stringResource(R.string.pic_higher)
+    val lower = stringResource(R.string.pic_lower)
+    val rod = stringResource(R.string.part_rod)
+    val guide = stringResource(R.string.part_guide)
+    val stoneName = stringResource(R.string.part_stone)
+    val table = stringResource(R.string.part_table)
+    val knifeName = stringResource(R.string.part_knife)
+    val post = stringResource(R.string.part_post)
+    return remember(c, measurer, zero, higher, lower, rod, guide, stoneName, table, knifeName, post) {
+        Art(
+            measurer, c.onSurface, c.outline, c.onSurfaceVariant, c.tertiary, c.primaryContainer, c.primary, c.error,
+            zero, "20°", higher, lower, rod, guide, stoneName, table, knifeName, post,
+        )
+    }
 }
 
 private fun DrawScope.label(a: Art, s: String, center: Offset, color: Color = a.ink, px: Float = 12f, bold: Boolean = false) {

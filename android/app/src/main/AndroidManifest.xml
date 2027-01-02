@@ -22,7 +22,7 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <!-- Телефон стоїть на довгому боковому ребрі, тому екран завжди горизонтальний -->
+        <!-- Головний екран вертикальний, під час вимірювання MainActivity перемикає орієнтацію на горизонтальну -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

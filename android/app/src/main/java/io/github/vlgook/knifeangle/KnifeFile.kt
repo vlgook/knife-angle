@@ -56,15 +56,22 @@ fun FileDialog(m: Meter, onClose: () -> Unit) {
     }
     val load = rememberLauncherForActivityResult(OpenDocument()) { uri ->
         if (uri != null) scope.launch {
-            val text = withContext(Dispatchers.IO) { read(context, uri) }
-            val b = text?.let { backupFromFile(it) }
-            message = if (b == null) context.getString(R.string.file_foreign) else {
-                val r = m.importKnives(b.knives)
-                val s = m.importStones(b.stones)
-                val skipped = r.skipped + s.skipped
-                context.getString(R.string.file_loaded, r.added, r.updated) +
-                    (if (b.stones.isNotEmpty()) " " + context.getString(R.string.file_stones_loaded, s.added) else "") +
-                    if (skipped > 0) " " + context.getString(R.string.file_skipped, skipped, OWN_KNIVES_MAX) else ""
+            val loaded = withContext(Dispatchers.IO) { read(context, uri) }
+            message = when (loaded) {
+                is ReadResult.Error -> context.getString(R.string.file_error)
+                is ReadResult.TooLarge -> context.getString(R.string.file_foreign)
+                is ReadResult.Text -> {
+                    val b = backupFromFile(loaded.value)
+                    if (b == null) context.getString(R.string.file_foreign) else {
+                        val r = m.importKnives(b.knives)
+                        val s = m.importStones(b.stones)
+                        val skipped = r.skipped + s.skipped
+                        val limit = if (r.skipped > 0) OWN_KNIVES_MAX else STONES_MAX
+                        context.getString(R.string.file_loaded, r.added, r.updated) +
+                            (if (b.stones.isNotEmpty()) " " + context.getString(R.string.file_stones_loaded, s.added) else "") +
+                            if (skipped > 0) " " + context.getString(R.string.file_skipped, skipped, limit) else ""
+                    }
+                }
             }
         }
     }
@@ -76,7 +83,12 @@ fun FileDialog(m: Meter, onClose: () -> Unit) {
             style = if (message != null) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
         )
         // на вузькому екрані довгі підписи поруч не вміщаються
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = if (narrow()) 1 else 2) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            maxItemsInEachRow = if (narrow()) 1 else 2,
+        ) {
             FilledTonalButton(
                 { try { load.launch(arrayOf("*/*")) } catch (_: ActivityNotFoundException) { message = noPicker } },
                 Modifier.weight(1f),
@@ -95,9 +107,15 @@ fun FileDialog(m: Meter, onClose: () -> Unit) {
     }
 }
 
+private sealed interface ReadResult {
+    class Text(val value: String) : ReadResult
+    data object TooLarge : ReadResult
+    data object Error : ReadResult
+}
+
 private fun write(context: Context, uri: Uri, text: String): Boolean = try {
     val out = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("no stream")
-    out.use { it.write(text.toByteArray()) }
+    out.use { it.write(text.toByteArray(Charsets.UTF_8)) }
     true
 } catch (e: Exception) {
     Log.w("KnifeFile", "write failed", e)
@@ -105,18 +123,19 @@ private fun write(context: Context, uri: Uri, text: String): Boolean = try {
 }
 
 /** Більше мегабайта не читаємо: 30 ножів із повною історією займають менше 200 КБ. */
-private fun read(context: Context, uri: Uri): String? = try {
-    context.contentResolver.openInputStream(uri)?.use { input ->
+private fun read(context: Context, uri: Uri): ReadResult = try {
+    val input = context.contentResolver.openInputStream(uri) ?: return ReadResult.Error
+    input.use { stream ->
         val buf = ByteArray(FILE_MAX)
         var n = 0
         while (n < buf.size) {
-            val r = input.read(buf, n, buf.size - n)
+            val r = stream.read(buf, n, buf.size - n)
             if (r < 0) break
             n += r
         }
-        if (n == buf.size) null else String(buf, 0, n)
+        if (n == buf.size) ReadResult.TooLarge else ReadResult.Text(String(buf, 0, n, Charsets.UTF_8))
     }
 } catch (e: Exception) {
     Log.w("KnifeFile", "read failed", e)
-    null
+    ReadResult.Error
 }

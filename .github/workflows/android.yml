@@ -122,7 +122,7 @@ jobs:
   # журнал і знімки – в окремі гілки ci-log і ci-shots, щоб їх можна було прочитати без входу в GitHub
   reports:
     needs: [build, screens, release]
-    if: always()
+    if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -138,8 +138,9 @@ jobs:
           cp in/build-log/build.log log/ 2>/dev/null || echo "no build.log" > log/build.log
           echo "build=${{ needs.build.result }} screens=${{ needs.screens.result }} release=${{ needs.release.result }} run=${{ github.run_number }} sha=${{ github.sha }}" > log/status
           cp -r in/shots/. shots/ 2>/dev/null || true
+          AUTH="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
           put() { ( cd "$1" && git init -q && git checkout -q -b "$2" && git add . \
             && git -c user.name=ci -c user.email=ci@localhost commit -qm "$1 ${{ github.run_number }}" --allow-empty \
-            && git push -qf "https://x-access-token:$TOKEN@github.com/${{ github.repository }}" "$2" ); }
+            && git -c "http.https://github.com/.extraheader=$AUTH" push -qf "https://github.com/${{ github.repository }}.git" "$2" ); }
           put shots ci-shots
           put log ci-log
